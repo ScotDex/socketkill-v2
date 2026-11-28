@@ -1,13 +1,12 @@
-
 {
   const p = new URLSearchParams(location.search);
-  const twitchOnly =
-    p.has('channel') && !p.has('kick') && !p.has('yt') && !p.has('demo');
-  if (twitchOnly) {
+  const toV2 =
+    (p.has('channel') || p.has('kick')) && !p.has('yt') && !p.has('demo');
+  if (toV2) {
     try {
       navigator.sendBeacon(
         'https://ws.socketkill.com/api/overlay-ping',
-        JSON.stringify({ channel: p.get('channel').trim().toLowerCase(), v: 2 }),
+        JSON.stringify({ channel: (p.get('channel') ?? '').trim().toLowerCase(), v: 2 }),
       );
     } catch {}
     location.replace('/local/v2/' + location.search);
