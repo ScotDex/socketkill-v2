@@ -186,6 +186,8 @@ if (settings.twitch)
   channels.push({ platform: 'twitch', channel: settings.twitch });
 if (settings.kick)
   channels.push({ platform: 'kick', channel: String(settings.kick) });
+if (settings.youtube)
+  channels.push({ platform: 'youtube', channel: settings.youtube });
 
 if (channels.length === 0) {
   systemLine('No channel set. Add ?channel=yourname to the URL.');
