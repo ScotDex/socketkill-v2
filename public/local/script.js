@@ -1,7 +1,7 @@
 {
   const p = new URLSearchParams(location.search);
   const toV2 =
-    (p.has('channel') || p.has('kick')) && !p.has('yt') && !p.has('demo');
+    (p.has('channel') || p.has('kick') || p.has('yt')) && !p.has('demo');
   if (toV2) {
     try {
       navigator.sendBeacon(
