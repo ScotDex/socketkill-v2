@@ -1,3 +1,5 @@
+// /local/ now does three jobs: send overlay URLs to v2 (the connector),
+// show the setup form, and render the ?demo=1 preview the setup form embeds.
 {
   const p = new URLSearchParams(location.search);
   const toV2 =
@@ -15,12 +17,6 @@
 
 const params = new URLSearchParams(location.search);
 const maxMessages = Number(params.get('max')) || 30;
-const channel = (params.get('channel') || '')
-  .trim()
-  .toLowerCase()
-  .replace(/^#/, '');
-const ytParam = params.get('yt') || '';
-const ytId = /^UC[A-Za-z0-9_-]{22}$/.test(ytParam) ? ytParam : null;
 const rosterEnabled = params.get('roster') !== '0';
 const maxRoster = Number(params.get('rostermax')) || 80;
 
@@ -227,20 +223,6 @@ function rosterSpoke(login, name, badges) {
   Object.assign(entry, parseRoles(badges));
 }
 
-function rosterRemove(login) {
-  present.delete(login);
-  const entry = roster.get(login);
-  if (!entry) return;
-  if (entry.el) entry.el.remove();
-  roster.delete(login);
-}
-
-function rosterClear() {
-  roster.forEach(entry => { if (entry.el) entry.el.remove(); });
-  roster.clear();
-  present.clear();
-}
-
 
 function buildRosterRow(entry) {
   const li = document.createElement('li');
@@ -346,154 +328,6 @@ async function runLookups() {
 
 
 
-function parseLine(line) {
-  const msg = { tags: {}, prefix: '', command: '', params: [], text: '' };
-  let rest = line;
-
-  if (rest.startsWith('@')) {
-    const space = rest.indexOf(' ');
-    const rawTags = rest.slice(1, space);
-    for (const pair of rawTags.split(';')) {
-      const eq = pair.indexOf('=');
-      msg.tags[pair.slice(0, eq)] = pair.slice(eq + 1);
-    }
-    rest = rest.slice(space + 1);
-  }
-
-  if (rest.startsWith(':')) {
-    const space = rest.indexOf(' ');
-    msg.prefix = rest.slice(1, space);
-    rest = rest.slice(space + 1);
-  }
-
-  const textStart = rest.indexOf(' :');
-  if (textStart !== -1) {
-    msg.text = rest.slice(textStart + 2);
-    rest = rest.slice(0, textStart);
-  }
-
-  const parts = rest.split(' ');
-  msg.command = parts[0];
-  msg.params = parts.slice(1);
-  msg.user = msg.prefix.split('!')[0];
-
-  return msg;
-}
-
-function purgeUser(login, ban) {
-  listEl.querySelectorAll(`[data-user="${CSS.escape(login)}"]`).forEach(r => r.remove());
-  if (ban) { rosterRemove(login); renderRoster(); }
-}
-
-function connect(ch) {
-  const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-
-  ws.onopen = () => {
-    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership');
-    ws.send('NICK justinfan' + Math.floor(Math.random() * 100000));
-    ws.send('JOIN #' + ch);
-  };
-
-  ws.onmessage = (event) => {
-    const lines = event.data.split('\r\n');
-
-    for (const line of lines) {
-      if (!line) continue;
-      const msg = parseLine(line);
-
-      if (msg.command === 'PING') {
-        ws.send('PONG :' + msg.text);
-        continue;
-      }
-
-      if (msg.command === 'RECONNECT') {
-        ws.close();
-        continue;
-      }
-
-      if (msg.command === 'CLEARCHAT') {
-        if (msg.text) purgeUser(msg.text.toLowerCase(), !msg.tags['ban-duration']);
-        else listEl.replaceChildren();
-        continue;
-      }
-
-      if (msg.command === 'CLEARMSG') {
-        const id = msg.tags['target-msg-id'];
-        if (id) listEl.querySelector(`[data-msg-id="${CSS.escape(id)}"]`)?.remove();
-        continue;
-      }
-
-      if (msg.command === '001') {
-        dotEl.classList.add('live');
-         addMessage({ system: true, user: 'EVE System', text: 'Channel changed to Local : ' + ch, tags: {} });
-        continue;
-      }
-
-       
-
-      if (msg.command === 'PRIVMSG') {
-        if (isHidden(msg.user, msg.tags['display-name'])) continue;
-        addMessage(msg);
-        rosterSpoke(msg.user, msg.tags['display-name'], msg.tags.badges);
-        renderRoster();
-        continue;
-      }
-
-      if (msg.command === '353') {
-        msg.text.split(' ').filter(Boolean).forEach(login => rosterAdd(login));
-        renderRoster();
-        continue;
-      }
-
-      if (msg.command === 'JOIN') {
-        rosterAdd(msg.user);
-        renderRoster();
-        continue;
-      }
-
-      if (msg.command === 'PART') {
-        rosterRemove(msg.user);
-        renderRoster();
-      }
-    }
-  };
-
-  ws.onclose = () => {
-    dotEl.classList.remove('live');
-    rosterClear();
-    renderRoster();
-    console.warn('Disconnected from Twitch IRC - reconnecting in 4s');
-    setTimeout(() => connect(ch), 4000);
-  };
-}
-
-function connectYouTube() {
-  const s = document.createElement('script');
-  s.src = 'https://ws.socketkill.com/socket.io/socket.io.js';
-  s.onload = () => {
-    const sock = io('https://ws.socketkill.com', {
-      query: { yt: ytId },
-      transports: ['websocket'],
-    });
-    sock.on('connect', () => dotEl.classList.add('live'));
-    sock.on('yt:chat', (msg) => {
-      if (isHidden(msg.tags['display-name'])) return;
-      addMessage(msg);
-      rosterSpoke(msg.user, msg.tags['display-name'], msg.tags.badges);
-      const entry = roster.get(msg.user);
-      if (entry) {
-        entry.lookedUp = true;
-        if (msg.tags.avatar) entry.avatar = msg.tags.avatar;
-      }
-      renderRoster();
-    });
-  };
-  s.onerror = () => console.warn('Relay unavailable');
-  document.head.appendChild(s);
-}
-
-
-
 const channelInput = document.getElementById('channelInput');
 const urlOutput    = document.getElementById('urlOutput');
 const setupError   = document.getElementById('setupError');
@@ -571,20 +405,6 @@ if (params.get('demo') === '1') {
     addMessage, rosterAdd, rosterSpoke, renderRoster, roster, labelEl, dotEl,
     setViewers: () => {}   
   }));
-} else if (channel || ytId) {
-  showOverlay();
-
-  if (channel) {
-    connect(channel);
-    try {
-      navigator.sendBeacon(
-        'https://ws.socketkill.com/api/overlay-ping',
-        JSON.stringify({ channel, v: 1 })
-      );
-    } catch {}
-  }
-
-  if (ytId) connectYouTube();
 } else {
   channelInput.addEventListener('input', buildUrl);
   optionsForm.addEventListener('input', () => { buildUrl(); if (previewFrame) updatePreview(); });
