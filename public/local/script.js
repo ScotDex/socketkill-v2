@@ -1,18 +1,13 @@
 // /local/ now does three jobs: send overlay URLs to v2 (the connector),
 // show the setup form, and render the ?demo=1 preview the setup form embeds.
+// Kick and YouTube name lookups are served by the chat connector.
+const LOOKUP_URL = 'https://chat.socketkill.com/lookup';
 {
   const p = new URLSearchParams(location.search);
   const toV2 =
     (p.has('channel') || p.has('kick') || p.has('yt')) && !p.has('demo');
-  if (toV2) {
-    try {
-      navigator.sendBeacon(
-        'https://ws.socketkill.com/api/overlay-ping',
-        JSON.stringify({ channel: (p.get('channel') ?? '').trim().toLowerCase(), v: 2 }),
-      );
-    } catch {}
-    location.replace('/local/v2/' + location.search);
-  }
+  // Usage is logged by the connector when the overlay subscribes, so no ping is sent here
+  if (toV2) location.replace('/local/v2/' + location.search);
 }
 
 const params = new URLSearchParams(location.search);
@@ -419,7 +414,7 @@ if (params.get('demo') === '1') {
 
     kickTimer = setTimeout(async () => {
       try {
-        const res = await fetch('https://ws.socketkill.com/api/kick/resolve?slug=' + encodeURIComponent(slug));
+        const res = await fetch(LOOKUP_URL + '/kick?slug=' + encodeURIComponent(slug));
         const data = await res.json();
         if (kickInput.value.trim().toLowerCase() !== slug) return;
         if (res.ok && Number.isInteger(data.id)) {
@@ -449,7 +444,7 @@ if (params.get('demo') === '1') {
 
   ytTimer = setTimeout(async () => {
     try {
-      const res = await fetch('https://ws.socketkill.com/api/yt/resolve?handle=' + encodeURIComponent(handle));
+      const res = await fetch(LOOKUP_URL + '/youtube?handle=' + encodeURIComponent(handle));
       const data = await res.json();
       if (ytInput.value.trim().toLowerCase().indexOf(handle) === -1) return;
       if (res.ok && /^UC[A-Za-z0-9_-]{22}$/.test(data.id || '')) {
