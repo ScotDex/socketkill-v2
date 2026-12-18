@@ -296,6 +296,23 @@ body::after {
     z-index: 10;
 }
 
+.kill-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg,
+        rgb(var(--phosphor-rgb) / 0.05) 0px,
+        rgb(var(--phosphor-rgb) / 0.05) 1px,
+        transparent 1px,
+        transparent 3px);
+    opacity: 0;
+    transition: opacity 0.14s ease;
+}
+
+.kill-row:hover::before { opacity: 1; }
+
 .whale-row { box-shadow: inset 4px 0 0 var(--color-whale-accent); }
 
 
@@ -462,7 +479,8 @@ body::after {
         opacity: 1;
     }
 
-    .kill-row { transition: none; }
+    .kill-row,
+    .kill-row::before { transition: none; }
 }
 
 @media (max-width: 1023px) {
