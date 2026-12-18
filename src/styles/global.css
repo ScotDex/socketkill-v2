@@ -262,7 +262,7 @@ body::after {
 .kill-row {
     transform: translateZ(0);
     position: relative;
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.1s ease;
+    transition: background-color 0.14s ease, border-left-color 0.14s ease;
 }
 
 .kill-row .ship-name {
@@ -463,7 +463,6 @@ body::after {
     }
 
     .kill-row { transition: none; }
-    .kill-row:hover { transform: none; }
 }
 
 @media (max-width: 1023px) {
