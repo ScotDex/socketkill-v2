@@ -39,7 +39,7 @@
     "svelte": "^5.61.1",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "vite": "^7"
