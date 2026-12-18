@@ -27,6 +27,14 @@
       alt: 'Powered by Digital Ocean',
       kind: 'referral',
     },
+
+    {
+      img: 'https://edge.socketkill.com/protonmail.png',
+      href: 'https://pr.tn/ref/G7P92RVM',
+      alt: 'Try Protonmail.com',
+      kind: 'referral',
+    },
+    
   ]
 
   let { interval = 8000, framed = false } = $props()
