@@ -34,6 +34,16 @@
       alt: 'Try Protonmail.com',
       kind: 'referral',
     },
+
+    {
+      img: 'https://edge.socketkill.com/discount.webp',
+      href: 'https://markeedragon.com/socketkill',
+      alt: 'Use code socketkill',
+      kind: 'referral',
+    },
+    
+
+
     
   ]
 
