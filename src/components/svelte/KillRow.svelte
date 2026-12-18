@@ -29,7 +29,7 @@
                 </span>
                 <!-- TEMP: terminal-blue until sec-status colouring lands (needs backend fields) -->
                 <div>
-                    <span class="text-[var(--color-terminal-blue)] text-sm"
+                    <span class="kill-loc text-[var(--color-terminal-blue)] text-sm"
                         class:triglavian={kill.isTriglavian}
                         title={kill.isTriglavian ? kill.locationLabel : undefined}>
                         {kill.locationLabel}
@@ -47,7 +47,7 @@
             <img src={kill.allianceImageUrl} alt={kill.allianceName ?? ''} class="w-[44px] h-[44px]" loading="lazy" />
         </div>
         <div class="w-[120px] text-right pr-2">
-            <div class="font-bold font-mono {isBillion ? 'text-[var(--color-whale-accent)] text-xl' : 'text-[var(--color-neon-green)] text-lg'}">
+            <div class="kill-isk font-bold font-mono {isBillion ? 'text-[var(--color-whale-accent)] text-xl' : 'text-[var(--color-neon-green)] text-lg'}">
                 {formatIsk(kill.val)}
             </div>
             <div class="kill-attackers text-[var(--color-text-faint)] font-mono text-xs mt-0.5">
