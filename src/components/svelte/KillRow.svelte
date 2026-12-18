@@ -9,11 +9,14 @@
 </script>
 
 
-<div
-    class="kill-row group relative overflow-hidden flex items-center justify-between border-b border-[var(--color-eve-border)] border-l-2 border-l-transparent hover:border-l-[var(--color-neon-green)] py-2 px-4 min-h-[64px] {isWhale ? 'whale-row' : ''}"
+<a
+    href={kill.zkillUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="kill-row group relative overflow-hidden flex items-center justify-between border-b border-[var(--color-eve-border)] border-l-2 border-l-transparent py-2 px-4 min-h-[64px] {isWhale ? 'whale-row' : ''}"
 >
     <div class="flex items-center flex-1">
-        <a href={kill.zkillUrl} target="_blank" rel="noopener noreferrer" class="flex items-center">
+        <div class="kill-main flex items-center">
             <div class="w-16 h-16 bg-black border border-[var(--color-border-dim)] overflow-hidden mr-4">
                 <img src={kill.shipImageUrl} alt="" class="w-full h-full object-cover" loading="lazy" />
             </div>

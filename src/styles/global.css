@@ -283,7 +283,8 @@ body::after {
     }
 }
 
-.kill-row:hover {
+.kill-row:hover,
+.kill-row:focus-visible {
     transform: translateX(4px);
     background: linear-gradient(90deg,
         rgb(var(--phosphor-rgb) / 0.08) 0%,
@@ -311,7 +312,13 @@ body::after {
     transition: opacity 0.14s ease;
 }
 
-.kill-row:hover::before { opacity: 1; }
+.kill-row:hover::before,
+.kill-row:focus-visible::before { opacity: 1; }
+
+.kill-row:focus-visible {
+    outline: 1px solid var(--color-neon-green);
+    outline-offset: -1px;
+}
 
 .whale-row { box-shadow: inset 4px 0 0 var(--color-whale-accent); }
 
@@ -496,13 +503,13 @@ body::after {
         min-height: 56px;
     }
 
-    .kill-row a > div:first-child {
+    .kill-row .kill-main > div:first-child {
         width: 48px;
         height: 48px;
         margin-right: 0.5rem;
     }
 
-    .kill-row a > div:nth-child(2) { margin-left: 0; }
+    .kill-row .kill-main > div:nth-child(2) { margin-left: 0; }
 
     .kill-row .ship-name { font-size: 0.875rem; }
 
