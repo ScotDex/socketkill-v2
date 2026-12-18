@@ -66,9 +66,19 @@ export function formatIsk(value) {
     return num.toLocaleString()
 }
 
-export function getUtcTimestamp() {
-    const now = new Date()
-    const hh = now.getUTCHours().toString().padStart(2, '0')
-    const mm = now.getUTCMinutes().toString().padStart(2, '0')
+function formatUtcTime(date) {
+    const hh = date.getUTCHours().toString().padStart(2, '0')
+    const mm = date.getUTCMinutes().toString().padStart(2, '0')
     return `${hh}:${mm}`
+}
+
+export function getUtcTimestamp() {
+    return formatUtcTime(new Date())
+}
+
+export function formatKillTime(iso) {
+    if (!iso) return getUtcTimestamp()
+    const date = new Date(iso)
+    if (Number.isNaN(date.getTime())) return getUtcTimestamp()
+    return formatUtcTime(date)
 }
