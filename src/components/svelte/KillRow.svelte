@@ -35,8 +35,9 @@
                         {kill.locationLabel}
                     </span>
                 </div>
-            </div>
+                        </div>
         </div>
+        <span class="kill-go" aria-hidden="true">VIEW KILL ↗</span>
     </div>
     <div class="flex items-center">
         <div class="w-12 h-12 bg-[var(--color-dark-bg)] border border-[var(--color-eve-border)] flex items-center justify-center mr-3">
