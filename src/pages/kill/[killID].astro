@@ -125,9 +125,8 @@ const killTime = kill.killmailTime ? new Date(kill.killmailTime).toUTCString() :
 const sec = classifySecurity(kill.system)
 const secShort = sec.display ?? '?'
 const totalIsk = parseIsk(kill.totalValue)
-const valueTier =
-    totalIsk >= 10_000_000_000 ? 'var(--color-whale-accent)'
-    : totalIsk >= 1_000_000_000 ? 'var(--color-whale-accent)'
+const valueTier = totalIsk >= 1_000_000_000
+    ? 'var(--color-whale-accent)'
     : 'var(--color-neon-green)'
 
 const droppedIsk = parseIsk(kill.droppedValue)
@@ -307,7 +306,7 @@ const singleGroup = grouped.length === 1
                             <span class="v" style="color: var(--color-isk-billion)">{kill.destroyedValue ?? '—'}</span></div>
                         <div class="row"><span class="k">FITTING</span><span class="v">{kill.fittedValue ?? '—'}</span></div>
                         <div class="row"><span class="k">TOTAL VALUE</span>
-                            <span class="v" style={`color:${valueTier}; text-shadow: 0 0 8px color-mix(in srgb, ${valueTier} 40%, transparent)`}>{kill.totalValue ?? '—'}</span></div>
+                            <span class="v" style={`color:${valueTier}`}>{kill.totalValue ?? '—'}</span></div>
                         </div>
                         <div class="dossier-actions">
                         <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on X"> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
@@ -372,7 +371,7 @@ const singleGroup = grouped.length === 1
                 )}
 
                 {orderedGroups.length === 0 ? (
-                    <div class="ui p-4 text-sm text-[var(--color-text-faint)] italic">&gt; NO ITEMS</div>
+                    <div class="ui p-4 text-sm text-[var(--color-text-faint)] italic">NO ITEMS</div>
                 ) : (
                     <div id="manifest" class="p-4 space-y-5">
                         {orderedGroups.map(group => {
@@ -410,12 +409,12 @@ const singleGroup = grouped.length === 1
                                 </div>
                             )
                         })}
-                        <div id="manifest-empty" class="ui text-sm text-[var(--color-text-faint)] italic" hidden>&gt; NO MATCHING ITEMS</div>
+                        <div id="manifest-empty" class="ui text-sm text-[var(--color-text-faint)] italic" hidden>NO MATCHING ITEMS</div>
                     </div>
                 )}
 
                 <footer class="card-f" style="color: var(--color-text-faint)">
-                    &gt; cross-ref:
+                    cross-ref:
                     <a href={`https://zkillboard.com/kill/${id}/`} target="_blank" rel="noopener noreferrer" class="link">ZKILLBOARD</a>
                     ·
                     <a href={`https://eve-kill.com/kill/${id}/`} target="_blank" rel="noopener noreferrer" class="link">EVE-KILL</a>

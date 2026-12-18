@@ -113,9 +113,7 @@ function secColor(s) {
 }
 const plural = (n, word) => `${n} ${n === 1 ? word : word + (word.endsWith('s') ? 'es' : 's')}`
 function valueColor(v) {
-    if (v >= 10_000_000_000) return 'var(--color-whale-accent)'
-    if (v >= 1_000_000_000) return 'var(--color-isk-billion)'
-    return 'var(--color-neon-green)'
+    return v >= 1_000_000_000 ? 'var(--color-whale-accent)' : 'var(--color-neon-green)'
 }
 const displayName = identity.ticker ? `${identity.name} [${identity.ticker}]` : identity.name
 const pageTitle = `${identity.name} — ${conf.label.charAt(0)}${conf.label.slice(1).toLowerCase()} Activity`
@@ -420,7 +418,7 @@ const dayViews = byDay.map(bucket => ({
             {total === 0 ? (
                 <div class="ui p-10 text-center">
                     <span class="grp block" style="color:var(--color-text-faint)">
-                        &gt; {feedOnline ? `${windowDays}-DAY WINDOW CLEAR` : 'ACTIVITY UNREACHABLE'} &lt;
+                        {feedOnline ? `${windowDays}-DAY WINDOW CLEAR` : 'ACTIVITY UNREACHABLE'} &lt;
                     </span>
                     <p class="font-mono text-[11px] tracking-wider text-[var(--color-text-faint)] mt-2">
                         {feedOnline ? 'nothing seen — full history on killboards' : 'identity confirmed, feed unavailable — retry shortly'}
@@ -459,13 +457,13 @@ const dayViews = byDay.map(bucket => ({
                         </div>
                     ))}
                     <div id="feed-empty" class="ui p-10 text-center" hidden>
-                        <span class="grp block" style="color:var(--color-text-faint)">&gt; NO KILLMAILS &lt;</span>
+                        <span class="grp block" style="color:var(--color-text-faint)">NO KILLMAILS</span>
                     </div>
                     <button type="button" id="feed-more" class="more" style="width:100%" hidden>LOAD MORE</button>
                 </div>
             )}
             <div class="card-f" style="color:var(--color-text-faint)">
-                &gt; killmails older than {windowDays} days are not displayed ·
+                killmails older than {windowDays} days are not displayed ·
                 <a href={externalLink(conf.zkillType, id)} target="_blank" rel="noopener noreferrer" class="link">FULL HISTORY</a>
             </div>
         </div>
