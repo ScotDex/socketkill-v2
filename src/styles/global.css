@@ -269,6 +269,45 @@ body::after {
     animation: phosphor-burn var(--burn-dur) cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
+/* ══ FESTIVE (temporary, delete in January) ═════════════════════ */
+
+.festive-snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.3;
+}
+
+.festive-flakes,
+.festive-flakes::before,
+.festive-flakes::after {
+    position: absolute;
+    top: -600px;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-image: radial-gradient(5px 5px at 205px 474px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 149px 390px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 577px 259px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 51px 529px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 79px 370px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 8px 302px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 426px 354px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 519px 570px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 446px 110px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 74px 58px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 441px 47px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 133px 576px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 362px 249px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 218px 21px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 210px 189px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 536px 20px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 209px 81px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 18px 101px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 443px 134px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 590px 66px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 294px 31px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 197px 239px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 357px 110px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 564px 168px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 299px 53px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 56px 305px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 86px 360px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 74px 482px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 361px 375px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 553px 155px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 310px 272px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 239px 111px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 234px 473px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 232px 333px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 26px 20px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 86px 113px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 418px 388px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 263px 91px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 208px 151px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 171px 167px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 366px 193px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 21px 41px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 76px 74px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 158px 102px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 53px 9px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 387px 487px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 185px 53px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 555px 54px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 267px 12px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 173px 295px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 364px 285px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 77px 146px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 531px 436px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 527px 428px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 39px 497px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 39px 191px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 290px 295px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 274px 85px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 526px 264px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 326px 525px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 194px 86px, rgba(255, 255, 255, 0.9) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 568px 462px, rgba(255, 255, 255, 0.8) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 360px 311px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 398px 575px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(5px 5px at 297px 536px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(4px 4px at 463px 141px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 430px 22px, rgba(255, 255, 255, 0.7) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 411px 433px, white 50%, rgba(0, 0, 0, 0)), radial-gradient(6px 6px at 387px 513px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0)), radial-gradient(3px 3px at 234px 224px, rgba(255, 255, 255, 0.6) 50%, rgba(0, 0, 0, 0));
+    background-size: 600px 600px;
+    animation: festive-snowfall 30s linear infinite;
+    content: "";
+}
+
+.festive-flakes::after {
+    margin-left: -200px;
+    opacity: 0.4;
+    animation-duration: 60s;
+    filter: blur(3px);
+}
+
+.festive-flakes::before {
+    margin-left: -300px;
+    opacity: 0.65;
+    animation-duration: 90s;
+    filter: blur(1.5px);
+}
+
 @keyframes strike-burn {
     0% {
         color: #fff;
@@ -281,6 +320,10 @@ body::after {
         color: inherit;
         text-shadow: var(--shadow-phosphor);
     }
+}
+
+@keyframes festive-snowfall {
+    to { transform: translateY(600px); }
 }
 
 .kill-row:hover,
@@ -505,6 +548,10 @@ body::after {
     .kill-row,
     .kill-row::before,
     .kill-go { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .festive-snow { display: none; }
 }
 
 @media (max-width: 1023px) {
