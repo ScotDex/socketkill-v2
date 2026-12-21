@@ -67,7 +67,7 @@ $effect(() => {
     const qs = filtersToParams(filters).toString()
     if (!urlSyncReady) return
     const url = qs ? `?${qs}` : window.location.pathname
-    history.replaceState(null, '', url)
+    history.replaceState(history.state, '', url)
     })
 
     const sdeRegionNames = $derived(
