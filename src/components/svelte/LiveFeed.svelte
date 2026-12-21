@@ -12,7 +12,7 @@
     import { filtersToParams, paramsToFilters } from '../../lib/filter-url.js'
     import {
         passesFilter,
-        getUtcTimestamp,
+        formatKillTime,
         MAX_FEED_SIZE,
         passesRadius,
         KILL_BUFFER_SIZE,
@@ -172,7 +172,7 @@ $effect(() => {
         let pendingKills = []
 
         socket.on('raw-kill', (kill) => {
-            kill.timestamp = getUtcTimestamp()
+            kill.timestamp = formatKillTime(kill.time)
             pendingKills.push(kill)
         })
 
