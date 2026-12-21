@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro'
 import { externalLink, internalLink } from '../../lib/entity-links.js'
 import AttackerRow from '../../components/astro/AttackerRow.astro'
 import { parseIsk, classifySecurity, formatIsk } from '../../lib/helpers.js'
+import ShipViewer from '../../components/svelte/ShipViewer.svelte'
 import './style.css'
-import './page.css'
 import FitCard from '../../components/astro/FitCard.astro'
 const { killID } = Astro.params
 const id = parseInt(killID)
@@ -13,7 +13,7 @@ if (!Number.isFinite(id) || id <= 0) {
 }
 
 const ALLOWED_HOSTS = ['socketkill.com', 'www.socketkill.com']
-if (!import.meta.env.DEV && !ALLOWED_HOSTS.includes(Astro.url.hostname)) {
+if (!ALLOWED_HOSTS.includes(Astro.url.hostname)) {
     return new Response('Not found', { status: 404 })
 }
 
@@ -79,8 +79,9 @@ function article(shipName) {
     return vowels.includes(shipName[0].toLowerCase()) ? 'an' : 'a'
 }
 
-function buildLossText(data) {
-    return `${data.victim.name} lost ${article(data.victim.ship)} ${data.victim.ship}`
+function buildTitle(data) {
+    const valueClause = data.totalValue ? ` worth ${data.totalValue} ISK` : ''
+    return `${data.victim.name} lost ${article(data.victim.ship)} ${data.victim.ship}${valueClause}`
 }
 
 function buildOgDescription(data) {
@@ -102,8 +103,7 @@ function buildOgDescription(data) {
     return parts.join('. ') + '.'
 }
 
-const lossText = buildLossText(kill)
-const title = kill.totalValue ? `${lossText} worth ${kill.totalValue} ISK` : lossText
+const title = buildTitle(kill)
 const description = buildOgDescription(kill)
 
 const shipTypeID = kill.victim?.shipTypeID ?? null
@@ -134,18 +134,18 @@ const destroyedIsk = parseIsk(kill.destroyedValue)
 const splitTotal = droppedIsk + destroyedIsk
 const droppedPct = splitTotal > 0 ? (droppedIsk / splitTotal * 100).toFixed(1) : 0
 const GROUP_LABELS = {
-    high: 'High slots', mid: 'Mid slots', low: 'Low slots', rig: 'Rigs',
-    subsystem: 'Subsystems', service: 'Service slots',
-    drone: 'Drone bay', fighter: 'Fighter bay', booster: 'Booster bay',
-    frigateBay: 'Frigate escape bay', corpseBay: 'Corpse bay', implant: 'Implants',
-    cargo: 'Cargo hold', fuelBay: 'Fuel bay', structureFuel: 'Structure fuel',
-    oreHold: 'Ore hold', gasHold: 'Gas hold', mineralHold: 'Mineral hold',
-    salvageHold: 'Salvage hold', shipHold: 'Ship hold', ammoHold: 'Ammo hold',
-    planetaryHold: 'Planetary hold', materialBay: 'Material bay',
-    fleetHangar: 'Fleet hangar', shipHangar: 'Ship hangar',
-    mobileDepotHold: 'Mobile depot', moonMaterialBay: 'Moon material bay',
-    iceHold: 'Ice hold', asteroidHold: 'Asteroid hold',
-    expeditionHold: 'Expedition hold', other: 'Other'
+    high: 'HIGH SLOTS', mid: 'MID SLOTS', low: 'LOW SLOTS', rig: 'RIGS',
+    subsystem: 'SUBSYSTEMS', service: 'SERVICE SLOTS',
+    drone: 'DRONE BAY', fighter: 'FIGHTER BAY', booster: 'BOOSTER BAY',
+    frigateBay: 'FRIGATE ESCAPE BAY', corpseBay: 'CORPSE BAY', implant: 'IMPLANTS',
+    cargo: 'CARGO HOLD', fuelBay: 'FUEL BAY', structureFuel: 'STRUCTURE FUEL',
+    oreHold: 'ORE HOLD', gasHold: 'GAS HOLD', mineralHold: 'MINERAL HOLD',
+    salvageHold: 'SALVAGE HOLD', shipHold: 'SHIP HOLD', ammoHold: 'AMMO HOLD',
+    planetaryHold: 'PLANETARY HOLD', materialBay: 'MATERIAL BAY',
+    fleetHangar: 'FLEET HANGAR', shipHangar: 'SHIP HANGAR',
+    mobileDepotHold: 'MOBILE DEPOT', moonMaterialBay: 'MOON MATERIAL BAY',
+    iceHold: 'ICE HOLD', asteroidHold: 'ASTEROID HOLD',
+    expeditionHold: 'EXPEDITION HOLD', other: 'OTHER'
 }
 const GROUP_ORDER = [
     'high', 'mid', 'low', 'rig', 'subsystem', 'service',
@@ -166,7 +166,7 @@ const orderedGroups = [...knownKeys.filter(g => g !== 'other'), ...unknownKeys, 
         const destroyed = items.reduce((s, i) => s + (i.value || 0) * (i.destroyed || 0), 0)
         return {
             key: g,
-            label: GROUP_LABELS[g] || g,
+            label: GROUP_LABELS[g] || g.toUpperCase(),
             items,
             dropped,
             destroyed,
@@ -187,7 +187,7 @@ const grouped = Object.values(
     attackers.reduce((acc, a) => {
         const key = a.allianceID ? `a:${a.allianceID}` : `c:${a.corporationID}`
         if (!acc[key]) acc[key] = {
-            label: a.alliance || a.corp || 'Unaffiliated',
+            label: a.alliance || a.corp,
             linkKind: a.allianceID ? 'alliance' : 'corp',
             linkID: a.allianceID || a.corporationID,
             members: []
@@ -198,48 +198,6 @@ const grouped = Object.values(
 ).sort((x, y) => y.members.length - x.members.length)
 
 const singleGroup = grouped.length === 1
-
-const shareTitle = encodeURIComponent(title)
-const shareUrl = encodeURIComponent(canonicalUrl)
-const shareText = encodeURIComponent(`${title} ${canonicalUrl}`)
-const SHARE_LINKS = [
-    {
-        name: 'X',
-        href: `https://x.com/intent/tweet?text=${shareTitle}&url=${shareUrl}`,
-        viewBox: '0 0 16 16',
-        path: 'M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z'
-    },
-    {
-        name: 'Reddit',
-        href: `https://www.reddit.com/submit?url=${shareUrl}&title=${shareTitle}`,
-        viewBox: '0 0 16 16',
-        path: 'M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165'
-    },
-    {
-        name: 'Mastodon',
-        href: `https://share.joinmastodon.org/?text=${shareText}`,
-        viewBox: '0 0 16 16',
-        path: 'M11.19 12.195c2.016-.24 3.77-1.475 3.99-2.603.348-1.778.32-4.339.32-4.339 0-3.47-2.286-4.488-2.286-4.488C12.062.238 10.083.017 8.027 0h-.05C5.92.017 3.942.238 2.79.765c0 0-2.285 1.017-2.285 4.488l-.002.662c-.004.64-.007 1.35.011 2.091.083 3.394.626 6.74 3.78 7.57 1.454.383 2.703.463 3.709.408 1.823-.1 2.847-.647 2.847-.647l-.06-1.317s-1.303.41-2.767.36c-1.45-.05-2.98-.156-3.215-1.928a4 4 0 0 1-.033-.496s1.424.346 3.228.428c1.103.05 2.137-.064 3.188-.189zm1.613-2.47H11.13v-4.08c0-.859-.364-1.295-1.091-1.295-.804 0-1.207.517-1.207 1.541v2.233H7.168V5.89c0-1.024-.403-1.541-1.207-1.541-.727 0-1.091.436-1.091 1.296v4.079H3.197V5.522q0-1.288.66-2.046c.456-.505 1.052-.764 1.793-.764.856 0 1.504.328 1.933.983L8 4.39l.417-.695c.429-.655 1.077-.983 1.934-.983.74 0 1.336.259 1.791.764q.662.757.661 2.046z'
-    },
-    {
-        name: 'Bluesky',
-        href: `https://bsky.app/intent/compose?text=${shareText}`,
-        viewBox: '0 0 16 16',
-        path: 'M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948'
-    },
-    {
-        name: 'Threads',
-        href: `https://www.threads.com/intent/post?text=${shareText}`,
-        viewBox: '0 0 192 192',
-        path: 'M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.194 47.292 9.642 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.189 18.963-18.945 18.392-42.692 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.553ZM98.44 129.507c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.114 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274Z'
-    },
-    {
-        name: 'Facebook',
-        href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
-        viewBox: '0 0 16 16',
-        path: 'M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951'
-    },
-]
 ---
 
 <Base
@@ -277,198 +235,209 @@ const SHARE_LINKS = [
 </Fragment>
 
     <div class="kill-screen" style={bgStyle}>
-        <div class="kp">
-            <div class="kp-head">
-                <div>
-                    <h1 class="kp-title">
-                        {lossText}{kill.totalValue && <> worth <span style={`color:${valueTier}`}>{kill.totalValue} ISK</span></>}
-                    </h1>
-                    <p class="kp-when">{kill.system.name}, {kill.system.region} · {killTime}</p>
-                </div>
-                <p class="kp-status"><span class="kp-dead">Status: dead</span> Recorded</p>
-            </div>
-
-            <main class="kp-grid">
-                <section class="kp-victim" aria-label="Victim and value">
-                    <div class="kp-ident">
+    <header class="max-w-7xl mx-auto px-4 pt-6 relative z-10">
+        <h1 class="kill-headline">{title}</h1>
+        <p class="kill-sub">{kill.system.name} | {kill.system.region} - {killTime}</p>
+        </header>
+        <main class="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-4 p-4 max-w-7xl mx-auto relative z-10">
+            <section class="flex flex-col gap-4">
+                <div class="card" style={`--card-c: ${valueTier}; --d: 0ms`}>
+                    <header class="card-h flex items-center">
+                    <span></span>
+                        <span class="tag">RECORDED</span>
+                    </header>
+                    {shipTypeID && (
+                        <div class="cover">
+                            <ShipViewer client:visible shipTypeID={shipTypeID} posterUrl={shipRenderUrl} />
+                        </div>
+                    )}
+                    <div class="ident">
                         {kill.victim.characterID && (
-                            <img class="kp-portrait" src={victimPortrait} alt="" width="56" height="56" />
+                            <img class="portrait-sm" src={victimPortrait} alt={kill.victim.name} loading="lazy" />
+                            
                         )}
-                        <div class="kp-who">
-                            <div class="kp-name">
+                        <div class="who">
+                            <div class="nm">
                                 {kill.victim.characterID
                                     ? <a href={internalLink('character', kill.victim.characterID)} class="link">{kill.victim.name}</a>
                                     : kill.victim.name}
                             </div>
-                            <div>
+                            <div class="af">
                                 {kill.victim.corporationID
                                     ? <a href={internalLink('corp', kill.victim.corporationID)} class="link">{kill.victim.corp}</a>
                                     : kill.victim.corp}
                             </div>
-                            {kill.victim.alliance && (
-                                <div class="kp-faint">
-                                    {kill.victim.allianceID
-                                        ? <a href={internalLink('alliance', kill.victim.allianceID)} class="link">{kill.victim.alliance}</a>
-                                        : kill.victim.alliance}
-                                </div>
-                            )}
+                            <div class="af">
+                                {kill.victim.allianceID
+                                    ? <a href={internalLink('alliance', kill.victim.allianceID)} class="link">{kill.victim.alliance}</a>
+                                    : (kill.victim.alliance || '-')}
+                            </div>
                         </div>
-                        <div class="kp-logos">
+                        <div class="dossier-badges">
                             {kill.victim.corporationID && (
-                                <img src={`https://images.evetech.net/corporations/${kill.victim.corporationID}/logo?size=64`} alt="" width="32" height="32" loading="lazy" />
+                                <img src={`https://images.evetech.net/corporations/${kill.victim.corporationID}/logo?size=64`} alt="" loading="lazy" />
                             )}
                             {kill.victim.allianceID && (
-                                <img src={`https://images.evetech.net/alliances/${kill.victim.allianceID}/logo?size=64`} alt="" width="32" height="32" loading="lazy" />
+                                <img src={`https://images.evetech.net/alliances/${kill.victim.allianceID}/logo?size=64`} alt="" loading="lazy" />
                             )}
                         </div>
                     </div>
-
-                    <div class="kp-label">Total value</div>
-                    <div class="kp-total" style={`color:${valueTier}`}>{kill.totalValue ?? '—'}</div>
-
-                    <div class="kp-split">
-                        <div class="kp-dropped">
-                            <span>Dropped</span>
-                            <b>{kill.droppedValue ?? '—'}</b>
-                            {splitTotal > 0 && <small>{droppedPct}%</small>}
-                        </div>
-                        <div class="kp-destroyed">
-                            <span>Destroyed</span>
-                            <b>{kill.destroyedValue ?? '—'}</b>
-                            {splitTotal > 0 && <small>{(100 - droppedPct).toFixed(1)}%</small>}
-                        </div>
-                    </div>
-                    {splitTotal > 0 && <div class="kp-bar"><span style={`width:${droppedPct}%`}></span></div>}
-
-                    <dl class="kp-facts">
-                        <div><dt>Ship</dt><dd>{kill.victim.ship}</dd></div>
-                        <div>
-                            <dt>Location</dt>
-                            <dd>
-                                <a href={externalLink('system', kill.system.name)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.name}</a>
-                                <span class="chip" style={`--c:${sec.color}`} title={sec.label}>{secShort}</span>
-                                <a href={externalLink('region', kill.system.region)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.region}</a>
-                            </dd>
-                        </div>
-                        <div id="sys-activity" data-id={kill.system?.id ?? ''} hidden><dt>System activity</dt><dd data-count></dd></div>
-                        <div id="reg-activity" data-id={kill.system?.regionID ?? ''} hidden><dt>Region activity</dt><dd data-count></dd></div>
-                        {kill.victim.damageTaken != null && (
-                            <div><dt>Damage taken</dt><dd class="kp-num">{kill.victim.damageTaken.toLocaleString()}</dd></div>
+                    <div class="dossier-rows">
+                        <div class="row"><span class="k">SHIP</span><span class="v">{kill.victim.ship}</span></div>
+                                                <div class="row"><span class="k">LOCATION</span>
+    <span class="v truncate">
+        <a href={externalLink('system', kill.system.name)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.name}</a>
+        <span class="chip ml-1" style={`--c:${sec.color}`} title={sec.label}>{secShort}</span>
+        <a href={externalLink('region', kill.system.region)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.region}</a>
+    </span></div>
+                        <div class="row" id="sys-activity" data-id={kill.system?.id ?? ''} hidden>
+                            <span class="k">SYSTEM ACTIVITY</span>
+                            <span class="v" data-count></span></div>
+                        <div class="row" id="reg-activity" data-id={kill.system?.regionID ?? ''} hidden>
+                            <span class="k">REGION ACTIVITY</span>
+                            <span class="v" data-count></span></div>
+                            {kill.victim.damageTaken != null && (
+                            <div class="row"><span class="k">DAMAGE TAKEN</span>
+                                <span class="v" style="color: var(--color-isk-billion)">{kill.victim.damageTaken.toLocaleString()}</span></div>
                         )}
-                        <div><dt>Fitting</dt><dd class="kp-num">{kill.fittedValue ?? '—'}</dd></div>
-                    </dl>
-
-                    <div class="kp-share">
-                        {SHARE_LINKS.map(s => (
-                            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${s.name}`}>
-                                <svg width="15" height="15" viewBox={s.viewBox} fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
-                            </a>
+                        <div class="row"><span class="k">DROPPED</span>
+    <span class="v" style="color: var(--color-neon-green)">{kill.droppedValue ?? '—'}</span></div>
+                        <div class="row"><span class="k">DESTROYED</span>
+                            <span class="v" style="color: var(--color-isk-billion)">{kill.destroyedValue ?? '—'}</span></div>
+                        <div class="row"><span class="k">FITTING</span><span class="v">{kill.fittedValue ?? '—'}</span></div>
+                        <div class="row"><span class="k">TOTAL VALUE</span>
+                            <span class="v" style={`color:${valueTier}`}>{kill.totalValue ?? '—'}</span></div>
+                        </div>
+                        <div class="dossier-actions">
+                        <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on X"> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+                        </a>
+                        <a href={`https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on Reddit"> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114"/></svg></a>
+                        <a href={`https://share.joinmastodon.org/?text=${encodeURIComponent(`${title} ${canonicalUrl}`)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on Mastodon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.19 12.195c2.016-.24 3.77-1.475 3.99-2.603.348-1.778.32-4.339.32-4.339 0-3.47-2.286-4.488-2.286-4.488C12.062.238 10.083.017 8.027 0h-.05C5.92.017 3.942.238 2.79.765c0 0-2.285 1.017-2.285 4.488l-.002.662c-.004.64-.007 1.35.011 2.091.083 3.394.626 6.74 3.78 7.57 1.454.383 2.703.463 3.709.408 1.823-.1 2.847-.647 2.847-.647l-.06-1.317s-1.303.41-2.767.36c-1.45-.05-2.98-.156-3.215-1.928a4 4 0 0 1-.033-.496s1.424.346 3.228.428c1.103.05 2.137-.064 3.188-.189zm1.613-2.47H11.13v-4.08c0-.859-.364-1.295-1.091-1.295-.804 0-1.207.517-1.207 1.541v2.233H7.168V5.89c0-1.024-.403-1.541-1.207-1.541-.727 0-1.091.436-1.091 1.296v4.079H3.197V5.522q0-1.288.66-2.046c.456-.505 1.052-.764 1.793-.764.856 0 1.504.328 1.933.983L8 4.39l.417-.695c.429-.655 1.077-.983 1.934-.983.74 0 1.336.259 1.791.764q.662.757.661 2.046z"/></svg></a>
+                        <a href={`https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${canonicalUrl}`)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on Bluesky"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948"/></svg></a>
+                        <a href={`https://www.threads.com/intent/post?text=${encodeURIComponent(`${title} ${canonicalUrl}`)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on Threads"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 192 192" aria-hidden="true"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.194 47.292 9.642 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.189 18.963-18.945 18.392-42.692 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.553ZM98.44 129.507c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.114 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274Z"/></svg></a>
+                        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a>
+                    </div>
+                    <footer class="card-f" style="color: var(--color-isk-billion)"><span class="pulse-dot"></span> status: dead</footer>
+                </div>
+                <div class="card" style="--card-c: var(--color-isk-billion); --d: 60ms">
+                    <header class="card-h flex justify-between items-center">
+                        <span>attackers</span>
+                        <span class="font-mono text-sm tabular-nums" style="color: var(--color-isk-billion)">{kill.attackerCount}</span>
+                    </header>
+                    <div class="p-3 space-y-3">
+                        {grouped.map(g => (
+                            <details open={singleGroup || g.members.length <= 2}>
+                                <summary class="grp-atk">
+    <span class="grp-caret">▸</span>
+    <img class="grp-logo"
+         src={`https://images.evetech.net/${g.linkKind === 'alliance' ? 'alliances' : 'corporations'}/${g.linkID}/logo?size=32`}
+         alt="" loading="lazy"
+         onerror="this.style.visibility='hidden'" />
+    <span>{g.label}</span>
+    <span class="grp-n">{g.members.length}</span>
+</summary>
+                                <ul class="space-y-2 mt-2">
+                                    {g.members.map(a => <AttackerRow a={a} />)}
+                                </ul>
+                            </details>
                         ))}
                     </div>
-                </section>
-
-                <div class="kp-main">
-                    {shipTypeID && (
-                        <FitCard killID={id} killmailHash={kill.killmailHash} shipTypeID={shipTypeID} posterUrl={shipRenderUrl} />
-                    )}
-
-                    <section aria-labelledby="items-heading">
-                        <div class="kp-section-head">
-                            <h2 id="items-heading">Items</h2>
-                            {orderedGroups.length > 0 && (
-                                <div class="kp-tabs" id="loot-tabs" role="group" aria-label="Filter items">
-                                    <button type="button" data-mode="all" aria-pressed="true">All</button>
-                                    <button type="button" data-mode="dropped" aria-pressed="false">Dropped</button>
-                                    <button type="button" data-mode="destroyed" aria-pressed="false">Destroyed</button>
-                                </div>
-                            )}
-                        </div>
-
-                        {orderedGroups.length === 0 ? (
-                            <p class="kp-empty">No items</p>
-                        ) : (
-                            <div id="manifest">
-                                {orderedGroups.map(group => (
-                                    <table class="kp-items" data-group>
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">{group.label}</th>
-                                                <th scope="col">Dropped</th>
-                                                <th scope="col">Lost</th>
-                                                <th scope="col" class="kp-num">{formatIsk(group.total)}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {group.items.map(item => (
-                                                <tr data-row data-dropped={item.dropped > 0 ? '1' : undefined} data-destroyed={item.destroyed > 0 ? '1' : undefined}>
-                                                    <th scope="row">
-                                                        <div class="kp-item">
-                                                            <img
-                                                                src={`https://images.evetech.net/types/${item.typeID}/${item.iconVariation ?? 'icon'}?size=32`}
-                                                                data-bp={`https://images.evetech.net/types/${item.typeID}/bp?size=32`}
-                                                                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.bp}"
-                                                                alt="" width="24" height="24" loading="lazy" />
-                                                            {item._nested && <span class="kp-faint">—</span>}
-                                                            <a href={externalLink('type', item.typeID)} target="_blank" rel="noopener noreferrer" class="link" title={item.name}>{item.name}</a>
-                                                        </div>
-                                                    </th>
-                                                    <td class="kp-num kp-dropped">{item.dropped > 0 && `+${item.dropped.toLocaleString()}`}</td>
-                                                    <td class="kp-num kp-destroyed">{item.destroyed > 0 && `−${item.destroyed.toLocaleString()}`}</td>
-                                                    <td class="kp-num kp-faint">{item.formattedValue}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                ))}
-                                <p id="manifest-empty" class="kp-empty" hidden>No matching items</p>
-                            </div>
-                        )}
-
-                        <div class="kp-support">
-                            <a href="https://ko-fi.com/socketkill" target="_blank" rel="noopener noreferrer" class="link">Support SocketKill</a>
-                            <a href="https://www.eveonline.com/signup?invc=e32ca441-aa95-4eb7-ad06-d2c6334a5872" target="_blank" rel="noopener noreferrer" class="link">Play EVE</a>
-                            <a href="https://tilt.fyi/dqyzaocOG0" target="_blank" rel="noopener noreferrer" class="link">Fuck Cancer</a>
-                        </div>
-                    </section>
                 </div>
+            </section>
+            <section class="flex flex-col gap-4 self-start">
+                {shipTypeID && kill.killmailHash && (
+                    <FitCard killID={id} killmailHash={kill.killmailHash} shipName={kill.victim.ship} />
+                )}
 
-                <section class="kp-attackers" aria-labelledby="attackers-heading">
-                    <div class="kp-section-head">
-                        <h2 id="attackers-heading">Attackers</h2>
-                        <span class="kp-num kp-destroyed">{kill.attackerCount}</span>
+            <div class="card" transition:animate="slide" style="--card-c: var(--color-neon-green); --d: 45ms">
+                <header class="card-h flex justify-between items-center">
+                    <span>details</span>
+                    <div class="tabs" id="loot-tabs" role="tablist">
+                        <button type="button" class="tab is-active" data-mode="all" role="tab" aria-selected="true">ALL</button>
+                        <button type="button" class="tab" data-mode="dropped" role="tab" aria-selected="false">DROPPED</button>
+                        <button type="button" class="tab" data-mode="destroyed" role="tab" aria-selected="false">DESTROYED</button>
                     </div>
-                    {grouped.map(g => (
-                        <details open={singleGroup || g.members.length <= 2}>
-                            <summary>
-                                <span class="grp-caret" aria-hidden="true">▸</span>
-                                {g.linkID && (
-                                    <img src={`https://images.evetech.net/${g.linkKind === 'alliance' ? 'alliances' : 'corporations'}/${g.linkID}/logo?size=32`}
-                                        alt="" width="20" height="20" loading="lazy" onerror="this.style.visibility='hidden'" />
-                                )}
-                                <span class="kp-group-name">{g.label}</span>
-                                {g.linkID && (
-                                    <a href={internalLink(g.linkKind, g.linkID)} class="link kp-open" aria-label={`Open ${g.label}`}>↗</a>
-                                )}
-                                <span class="kp-num kp-faint">{g.members.length}</span>
-                            </summary>
-                            <ul>
-                                {g.members.map(a => <AttackerRow a={a} />)}
-                            </ul>
-                        </details>
-                    ))}
-                </section>
-            </main>
+                </header>
+                    {splitTotal > 0 && (
+                    <div class="mx-4 mt-3">
+                        <div class="split-legend">
+                            <span style="color: var(--color-neon-green)">DROPPED {droppedPct}%</span>
+                            <span style="color: var(--color-isk-billion)">{(100 - droppedPct).toFixed(1)}% DESTROYED</span>
+                        </div>
+                        <div class="split-bar" title={`${droppedPct}% dropped`}>
+                            <span style={`width:${droppedPct}%`}></span>
+                        </div>
+                    </div>
+                )}
 
-            <footer class="kp-foot">
-                <a href="/" class="link">&lt; Back to socketkill.com</a>
+                {orderedGroups.length === 0 ? (
+                    <div class="ui p-4 text-sm text-[var(--color-text-faint)] italic">NO ITEMS</div>
+                ) : (
+                    <div id="manifest" class="p-4 space-y-5">
+                        {orderedGroups.map(group => {
+                            return (
+                                <div class="item-group" data-group>
+                                    <div class="flex justify-between items-baseline border-b border-[color-mix(in_srgb,var(--color-neon-green)_18%,transparent)] pb-1 mb-2">
+                                        <span class="grp">{group.label}</span>
+                                        <span class="font-mono text-xs tabular-nums text-[var(--color-text-body)]">{formatIsk(group.total)}</span>
+                                    </div>
+                                    <ul class="space-y-1">
+                                        {group.items.map(item => {
+    const accent = item.dropped > 0 && item.destroyed > 0 ? 'var(--color-whale-accent)'
+        : item.dropped > 0 ? 'var(--color-neon-green)'
+        : 'var(--color-isk-billion)'
+    return (
+    <li class="flex items-center gap-2 text-sm hover:bg-white/[0.03] transition-colors pl-2 pr-1 -mx-1 border-l-2" style={`--accent: ${accent}`} data-row data-dropped={item.dropped > 0 ? '1' : undefined} data-destroyed={item.destroyed > 0 ? '1' : undefined}>
+                                                <img
+    src={`https://images.evetech.net/types/${item.typeID}/${item.iconVariation ?? 'icon'}?size=32`}
+    data-bp={`https://images.evetech.net/types/${item.typeID}/bp?size=32`}
+    onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.bp}"
+    class="w-6 h-6 flex-shrink-0" alt="" loading="lazy" />
+                                                                                                <div class="ui flex-1 min-w-0 truncate">
+                                                    {item._nested && <span class="text-[var(--color-text-faint)] mr-1">—</span>}
+                                                    <a href={externalLink('type', item.typeID)} target="_blank" rel="noopener noreferrer" class="text-[var(--color-text-body)] link">{item.name}</a>
+                                                </div>
+                                                <div class="font-mono text-xs tabular-nums flex-shrink-0 w-24 text-right qty">
+                                                    {item.dropped > 0 && <span style="color: var(--color-neon-green)">+{item.dropped}</span>}
+                                                    {item.dropped > 0 && item.destroyed > 0 && <span class="mx-1 text-white/20">/</span>}
+                                                    {item.destroyed > 0 && <span style="color: var(--color-isk-billion)">−{item.destroyed}</span>}
+                                                </div>
+                                                <div class="font-mono text-xs tabular-nums text-[var(--color-text-faint)] w-20 text-right flex-shrink-0">{item.formattedValue}</div>
+                                            </li>
+                                        )})}
+                                    </ul>
+                                </div>
+                            )
+                        })}
+                        <div id="manifest-empty" class="ui text-sm text-[var(--color-text-faint)] italic" hidden>NO MATCHING ITEMS</div>
+                    </div>
+                )}
+
+                <footer class="card-f" style="color: var(--color-text-faint)">
+                    cross-ref:
+                    <a href={`https://ko-fi.com/socketkill`} target="_blank" rel="noopener noreferrer" class="link">SUPPORT SOCKETKILL</a>
+                    ·
+                    <a href={`https://www.eveonline.com/signup?invc=e32ca441-aa95-4eb7-ad06-d2c6334a5872`} target="_blank" rel="noopener noreferrer" class="link">PLAY EVE</a>
+                    ·
+                     <a href={`https://tilt.fyi/dqyzaocOG0`} target="_blank" rel="noopener noreferrer" class="link">FUCK CANCER</a>
+                </footer>
+            </div>
+            </section>
+        </main>
+
+        <footer class="relative z-10 max-w-7xl mx-auto p-4 mt-8 border-t border-[var(--color-eve-border)] text-center">
+            <div class="ui flex flex-col md:flex-row justify-between items-center gap-4 text-xs tracking-[var(--track-label)] text-[var(--color-text-faint)]">
                 <div>
-                    <a href="https://github.com/ScotDex/socketkill-v2/wiki" target="_blank" rel="noopener noreferrer" class="link">About</a>
-                    <a href="https://github.com/ScotDex/socketkill-v2" target="_blank" rel="noopener noreferrer" class="link">GitHub</a>
-                    <a href="https://discord.gg/dpgmEm9REc" target="_blank" rel="noopener noreferrer" class="link">Discord</a>
+                    <a href="/" class="link">&lt; BACK TO SOCKETKILL.COM</a>
                 </div>
-                <span>&copy; socketkill.com</span>
-            </footer>
-        </div>
+                <div class="space-x-4">
+                    <a href="https://github.com/ScotDex/socketkill-v2/wiki" target="_blank" rel="noopener noreferrer" class="link">ABOUT</a>
+                    <a href="https://github.com/ScotDex/socketkill-v2" target="_blank" rel="noopener" class="link">GITHUB</a>
+                    <a href="https://discord.gg/dpgmEm9REc" target="_blank" rel="noopener noreferrer" class="link">DISCORD</a>
+                </div>
+                <div>&copy; SOCKETKILL.COM</div>
+            </div>
+        </footer>
     </div>
 </Base>
 

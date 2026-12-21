@@ -112,12 +112,7 @@
 
         io.observe(stage)
 
-        // Plain scrolling moves the page; only Ctrl + scroll reaches the camera and zooms.
-        const keepPageScroll = e => { if (!e.ctrlKey) e.stopPropagation() }
-        stage.addEventListener('wheel', keepPageScroll, { capture: true, passive: true })
-
         return () => {
-            stage.removeEventListener('wheel', keepPageScroll, { capture: true })
             io.disconnect()
             clearTimeout(timer)
         }
@@ -137,9 +132,7 @@
     <canvas bind:this={canvas} class:visible={status === 'ready'}></canvas>
 
     {#if status === 'failed'}
-        <span class="msg">3D view unavailable</span>
-    {:else if status === 'ready'}
-        <span class="hint" title="Ctrl + scroll to zoom">Drag to rotate</span>
+        <span class="msg">&gt; RENDER UNAVAILABLE</span>
     {/if}
 </div>
 
@@ -149,6 +142,7 @@
         isolation: isolate;
         width: 100%;
         height: 100%;
+        background: #05070a;
     }
 
     .poster, canvas {
@@ -157,12 +151,15 @@
         width: 100%;
         height: 100%;
         display: block;
-        mask-image: radial-gradient(closest-side, #000 75%, transparent 100%);
-        -webkit-mask-image: radial-gradient(closest-side, #000 75%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+        -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
     }
 
+    /* Carries what .cover img used to do, so nothing shifts visually until
+       the hull lands. */
     .poster {
         object-fit: cover;
+        object-position: center 30%;
         z-index: 1;
         opacity: 1;
         transition: opacity 0.8s ease-out;
@@ -182,14 +179,16 @@
         opacity: 1;
     }
 
-    .msg,
-    .hint {
+    .msg {
         position: absolute;
-        inset: auto 0 8%;
+        inset: 0;
         z-index: 2;
-        text-align: center;
-        font-size: var(--fs-meta);
-        color: var(--color-text-faint);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        color: rgb(var(--phosphor-rgb) / 0.35);
         pointer-events: none;
     }
 
