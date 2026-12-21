@@ -1,13 +1,16 @@
 ---
-const { killID, killmailHash, shipName } = Astro.props
+import ShipViewer from '../svelte/ShipViewer.svelte'
 import ShipFitWheel from '../react/ShipFitWheel.jsx'
+
+const { killID, killmailHash, shipTypeID, posterUrl } = Astro.props
 ---
-<div class="card" style="--card-c: var(--color-terminal-blue); --d: 60ms">
-  <header class="card-h flex justify-between items-center">
-    <span>fit</span>
-    <span class="tag">{shipName}</span>
-  </header>
-  <div class="fit-wheel-wrap">
-    <ShipFitWheel client:only="react" killID={killID} killmailHash={killmailHash} />
-  </div>
-</div>
+<section class="fit" aria-labelledby="fit-heading">
+    <div class="kp-section-head"><h2 id="fit-heading">Fitting</h2></div>
+    <div class="fit-stage">
+        {/* A sibling of the wheel, so the ship still shows when the fit fails to load. */}
+        <div class="fit-ship">
+            <ShipViewer client:visible shipTypeID={shipTypeID} posterUrl={posterUrl} />
+        </div>
+        {killmailHash && <ShipFitWheel client:only="react" killID={killID} killmailHash={killmailHash} />}
+    </div>
+</section>

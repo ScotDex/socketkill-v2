@@ -148,28 +148,6 @@ details[open]::details-content {
     }
 }
 
-.qty {
-    border-right: 1px solid var(--color-eve-border);
-    padding-right: 0.5rem;
-}
-
-.dmg {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    background: color-mix(in srgb, var(--color-isk-billion) 8%, transparent);
-    animation: grow var(--dur) var(--ease) both;
-    transform-origin: left;
-}
-
-.fb {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--color-isk-billion);
-}
-
-
 .split-legend {
     display: flex;
     justify-content: space-between;
@@ -226,10 +204,6 @@ details[open]::details-content {
     color: var(--color-isk-billion);
 }
 
-.grp-atk .grp-n {
-    margin-left: auto;
-}
-
 .grp-caret {
     font-size: var(--fs-meta);
     color: var(--color-text-faint);
@@ -247,12 +221,6 @@ details[open] > .grp-atk .grp-caret {
     flex-shrink: 0;
     align-self: center;
     object-fit: contain;
-}
-
-.grp-n {
-    font-family: var(--font-mono);
-    letter-spacing: 0;
-    color: var(--color-text-faint);
 }
 
 .pulse-dot {
@@ -437,26 +405,11 @@ details[open] > .grp-atk .grp-caret {
     }
 
     .card,
-    .split-bar span,
-    .dmg {
+    .split-bar span {
         animation: none;
     }
 
     .pulse-dot {
         animation: none;
     }
-}
-
-#manifest [data-row] {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 5%, transparent);
-    transition: background 0.15s;
-}
-
-#manifest [data-row][data-dropped] {
-    background: color-mix(in srgb, var(--accent) 9%, transparent);
-}
-
-#manifest [data-row]:hover {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
 }

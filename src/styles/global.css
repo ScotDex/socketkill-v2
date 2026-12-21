@@ -86,38 +86,6 @@
 .triglavian { font-family: 'Triglavian', var(--font-body); }
 .ui { font-family: var(--font-body); }
 
-
-.fit-wheel-wrap {
-    position: relative;
-    width: 100%;
-}
-
-.fit-wheel-ring {
-    position: relative;
-    --esf-wheel-size: min(520px, calc(100vw - 48px));
-    margin: 0 auto;
-}
-
-.fit-wheel-wrap img {
-    max-width: none;
-}
-
-.fit-layout {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: flex-start;
-}
-
-.fit-col {
-    flex: 1 1 320px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-}
-
 /* ══ BASE ═══════════════════════════════════════════════════════ */
 
 html,
