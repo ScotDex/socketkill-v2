@@ -3,56 +3,68 @@ import { internalLink } from '../../lib/entity-links.js'
 const { a } = Astro.props
 const isNpc = !a.characterID
 const corpKnown = a.corporationID && a.corp && a.corp !== 'Unknown'
-const showWeapon = a.weaponTypeID && a.weaponTypeID !== a.shipTypeID
 ---
-<li>
-    <div class="row-top">
-        <div class="portrait">
-            {!isNpc && <img src={`https://images.evetech.net/characters/${a.characterID}/portrait?size=64`} alt="" width="36" height="36" loading="lazy" />}
-        </div>
+<li class:list={["atk relative flex items-start gap-2 text-sm overflow-hidden py-1", { "atk-fb": a.finalBlow }]}>
+    <span class="dmg" style={`width:${a.damagePercent}%`}></span>
 
-        <div class="who">
-            <div class="name">
-                {isNpc
-                    ? <span>{a.name !== 'Unknown' ? a.name : a.ship}</span>
-                    : <a href={internalLink('character', a.characterID)} class="link">{a.name}</a>}
-                {a.finalBlow && <span class="final-blow">Final blow</span>}
-            </div>
-            {corpKnown && (
-                <div class="faint">
-                    {isNpc
-                        ? a.corp
-                        : <a href={internalLink('corp', a.corporationID)} class="link">{a.corp}</a>}
-                </div>
-            )}
-            {a.shipTypeID && (
-                <div class="ship faint">
-                    <img src={`https://images.evetech.net/types/${a.shipTypeID}/icon?size=32`} alt="" width="20" height="20" title={a.ship} loading="lazy" />
-                    {showWeapon && <img src={`https://images.evetech.net/types/${a.weaponTypeID}/icon?size=32`} alt={a.weapon ?? ''} width="20" height="20" title={a.weapon} loading="lazy" />}
-                    <span>{a.ship}</span>
-                </div>
-            )}
-        </div>
-
-        <div class="damage">
-            {Number.isFinite(a.damage) && <div>{a.damage.toLocaleString()}</div>}
-            <div class="faint">{a.damagePercent}%</div>
-        </div>
+    <div class="relative w-10 h-10 flex-shrink-0 bg-[var(--color-dark-bg)]">
+        {!isNpc && <img src={`https://images.evetech.net/characters/${a.characterID}/portrait?size=64`} class="w-full h-full" alt="" loading="lazy" />}
     </div>
-    <div class="bar"><span style={`width:${a.damagePercent}%`}></span></div>
+
+    <div class="relative flex flex-col gap-0.5 flex-shrink-0">
+        {a.shipTypeID && <img src={`https://images.evetech.net/types/${a.shipTypeID}/icon?size=32`} class="w-5 h-5" alt="" title={a.ship} loading="lazy" />}
+        {a.weaponTypeID && a.weaponTypeID !== a.shipTypeID && <img src={`https://images.evetech.net/types/${a.weaponTypeID}/icon?size=32`} class="w-5 h-5" alt="" title={a.weapon} loading="lazy" />}
+    </div>
+
+    <div class="relative flex-1 min-w-0">
+        <div class="ui truncate text-white text-sm">
+            {isNpc
+                ? <span title={a.ship}>{a.name !== 'Unknown' ? a.name : a.ship}</span>
+                : <a href={internalLink('character', a.characterID)} class="link">{a.name}</a>}
+            {a.finalBlow && <span class="ml-1 fb">FINAL BLOW</span>}
+        </div>
+        {corpKnown && (
+            <div class="ui truncate text-[var(--color-text-faint)] text-xs">
+                {isNpc
+                    ? <span>{a.corp}</span>
+                    : <a href={internalLink('corp', a.corporationID)} class="link">{a.corp}</a>}
+            </div>
+        )}
+        {a.allianceID && a.alliance && (
+            <div class="ui truncate text-[var(--color-text-faint)] text-xs">
+                <a href={internalLink('alliance', a.allianceID)} class="link">{a.alliance}</a>
+            </div>
+        )}
+    </div>
+
+    <div class="relative font-mono text-xs tabular-nums text-right flex-shrink-0">
+        {Number.isFinite(a.damage) && <div class="text-white">{a.damage.toLocaleString()}</div>}
+        <div class="text-[var(--color-text-faint)]">{a.damagePercent}%</div>
+    </div>
 </li>
 
 <style>
-    li { padding: 10px 0; border-top: 1px solid var(--color-eve-border); }
-    .row-top { display: flex; align-items: flex-start; gap: 12px; }
-    .portrait { flex-shrink: 0; width: 36px; height: 36px; background: black; }
-    .who { flex: 1; min-width: 0; }
-    .name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: 700; color: white; overflow-wrap: anywhere; }
-    .final-blow { font-size: var(--fs-meta); color: var(--color-isk-billion); white-space: nowrap; }
-    .faint { font-size: var(--fs-meta); font-weight: 400; color: var(--color-text-faint); }
-    .ship { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
-    .ship span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .damage { text-align: right; color: white; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .bar { height: 2px; margin-top: 8px; background: var(--color-eve-border); }
-    .bar span { display: block; height: 100%; background: var(--color-isk-billion); }
+    .dmg {
+        position: absolute; top: 0; bottom: 0; left: 0;
+        background: color-mix(in srgb, var(--color-isk-billion) 8%, transparent);
+        animation: grow 0.5s ease-out 0.25s both;
+        transform-origin: left;
+    }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .fb {
+        font-family: var(--font-mono);
+        font-size: var(--fs-meta);
+        letter-spacing: var(--track-label);
+        color: var(--color-isk-billion);
+    }
+    .link { transition: color 0.15s; }
+    .link:hover { color: var(--color-neon-green); }
+    .ui { font-family: var(--font-body); }
+    @media (prefers-reduced-motion: reduce) { .dmg { animation: none; } }
+
+    .atk-fb {
+    background: color-mix(in srgb, var(--color-isk-billion) 6%, transparent);
+    border-left: 2px solid var(--color-isk-billion);
+    padding-left: 6px;
+}
 </style>
