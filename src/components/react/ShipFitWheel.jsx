@@ -8,7 +8,7 @@ import { createEngine } from '@eveshipfit/fitting'
 import { loadImages } from '@eveshipfit/images'
 import { loadSde, loadTexts } from '@eveshipfit/sde-loader' 
 import { Esi } from '@eveshipfit/esi'
-import { EveShipFitProvider, ImagesProvider, TextsProvider } from '@eveshipfit/react-hooks' 
+import { EveShipFitProvider, ImagesProvider, TextsProvider, useAttribute } from '@eveshipfit/react-hooks' 
 import { FittingWheel, ShipStatistics } from '@eveshipfit/ui-ingame' 
 
 
@@ -30,27 +30,62 @@ function getEngine() {
   return enginePromise
 }
 
+const EXPORT_LABEL = 'EFT export'
+
 function EftExportButton({ engine, fit }) {
-  const [copied, setCopied] = React.useState(false)
+  const [label, setLabel] = React.useState(EXPORT_LABEL)
   const timerRef = React.useRef(null)
 
   React.useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const handleClick = React.useCallback(() => {
-    const eft = engine.saveText(fit, 'eft')
-    if (!eft) return
-
-    navigator.clipboard.writeText(eft).then(() => {
+    const flash = (message) => {
       clearTimeout(timerRef.current)
-      setCopied(true)
-      timerRef.current = setTimeout(() => setCopied(false), 2000)
-    }).catch(() => {})
+      setLabel(message)
+      timerRef.current = setTimeout(() => setLabel(EXPORT_LABEL), 2000)
+    }
+
+    const eft = engine.saveText(fit, 'eft')
+    if (!eft) {
+      console.error('[ShipFitWheel] fit could not be written as EFT')
+      flash('Export failed')
+      return
+    }
+
+    navigator.clipboard.writeText(eft)
+      .then(() => flash('Copied'))
+      .catch((err) => {
+        console.error('[ShipFitWheel] copy failed', err)
+        flash('Copy failed')
+      })
   }, [engine, fit])
 
   return (
-    <button type="button" className="act" onClick={handleClick}>
-      {copied ? 'COPIED' : 'EFT EXPORT'}
-    </button>
+    <button type="button" className="fit-export" onClick={handleClick}>{label}</button>
+  )
+}
+
+const whole = ({ value }) => Math.floor(value ?? 0).toLocaleString()
+
+function KeyStats() {
+  const ehp = useAttribute('ehp')
+  const dps = useAttribute('damagePerSecondWithoutReload')
+
+  return (
+    <dl className="fit-key">
+      <div><dt>Effective HP</dt><dd>{whole(ehp)}</dd></div>
+      <div><dt>DPS</dt><dd>{whole(dps)}</dd></div>
+    </dl>
+  )
+}
+
+/** Holds the wheel's place, so the ship keeps its position while the fit loads or if it fails. */
+function EmptyWheel({ message }) {
+  return (
+    <div className="fit-layout">
+      <div className="fit-wheel-ring" />
+      <p className="fit-side fit-status">{message}</p>
+    </div>
   )
 }
 
@@ -77,25 +112,33 @@ export default function ShipFitWheel({ killID, killmailHash }) {
     return () => { cancelled = true }
   }, [killID, killmailHash])
 
-  if (state.status === 'loading') return <div className="fit-status">LOADING FIT…</div>
-  if (state.status === 'error') return <div className="fit-status">FIT UNAVAILABLE</div>
+  if (state.status === 'loading') return <EmptyWheel message="Loading fit…" />
+  if (state.status === 'error') return <EmptyWheel message="Fit unavailable" />
 
   const { engine, images, texts, fit, store } = state 
   return (
     <ImagesProvider images={images}>
-      <TextsProvider texts={texts}>{/* NEW */}
+      <TextsProvider texts={texts}>
         <EveShipFitProvider key={killID} engine={engine} fit={store}>
           <div className="fit-layout">
-            <div className="fit-col">
-              <div className="fit-wheel-ring">
-                <FittingWheel readOnly />
-              </div>
+            <div className="fit-wheel-ring">
+              <FittingWheel readOnly />
+            </div>
+            <div className="fit-side">
+              <KeyStats />
               <EftExportButton engine={engine} fit={fit} />
             </div>
-            <ShipStatistics />{}
+            <details className="fit-stats">
+              <summary>
+                <span className="grp-caret" aria-hidden="true">▸</span>
+                <span className="show">Show statistics</span>
+                <span className="hide">Hide statistics</span>
+              </summary>
+              <ShipStatistics />
+            </details>
           </div>
         </EveShipFitProvider>
-      </TextsProvider>{}
+      </TextsProvider>
     </ImagesProvider>
   )
 }
