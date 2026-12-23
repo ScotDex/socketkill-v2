@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import UtilityBand from '../components/astro/UtilityBand.astro'
+import SiteFooter from '../components/astro/SiteFooter.astro'
 const ogBust = Math.random().toString(36).slice(2, 8)
 const {
     title,
@@ -78,5 +79,7 @@ const jsonLd = {
     <body>
         <UtilityBand />
         <slot />
+        <SiteFooter />
+    </body>
     </body>
 </html>
