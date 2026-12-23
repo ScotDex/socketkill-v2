@@ -27,22 +27,24 @@ const columns = [
         ],
     },
     {
+        title: 'Trusted Partners',
+        links: [
+            { label: 'zKillboard', href: 'https://zkillboard.com/' },
+            { label: 'EVE-Kill', href: 'https://eve-kill.com/' },
+            { label: 'EVE Workbench', href: 'https://eveworkbench.com' },
+            { label: 'JitaRun', href: 'https://jitarun.com/' },
+        ],
+    },
+    {
         title: 'Referrals',
         sponsored: true,
         links: [
-            { label: 'Play EvE Online', href: 'https://www.eveonline.com/signup?invc=e32ca441-aa95-4eb7-ad06-d2c6334a5872' },
+            { label: 'Play EVE Online', href: 'https://www.eveonline.com/signup?invc=e32ca441-aa95-4eb7-ad06-d2c6334a5872' },
             { label: 'Markee Dragon discount', href: 'https://markeedragon.com/socketkill' },
             { label: 'DigitalOcean', href: 'https://m.do.co/c/1808909b79cf' },
             { label: 'Proton Mail', href: 'https://pr.tn/ref/G7P92RVM' },
         ],
     },
-]
-
-const friends = [
-    { label: 'zKillboard', href: 'https://zkillboard.com/' },
-    { label: 'EVE-Kill', href: 'https://eve-kill.com/' },
-    { label: 'EVE Workbench', href: 'https://eveworkbench.com' },
-    { label: 'JitaRun', href: 'https://jitarun.com/' },
 ]
 
 const linkAttrs = (l, sponsored = false) =>
@@ -65,37 +67,13 @@ const linkAttrs = (l, sponsored = false) =>
                 </nav>
             ))}
         </div>
-
-        <nav aria-label="Friends of Socket.Kill" class="sf-friends">
-            {friends.map((l) => (
-                <a href={l.href} class="sf-link" {...linkAttrs(l)}>{l.label}</a>
-            ))}
-        </nav>
-
-        <div id="legal" class="sf-legal">
-            <p>
-                Background art by <a href="https://www.flickr.com/photos/rixxjavix/albums/72157651335101023" target="_blank" rel="noopener noreferrer">Rixx Javix</a>
-                and <a href="https://www.lloydgeorge.art/" target="_blank" rel="noopener noreferrer">El Geo</a>.
-                Kill data via <a href="https://github.com/zKillboard/zKillboard/wiki/API-(R2Z2)" target="_blank" rel="noopener noreferrer">zKillboard</a>.
-            </p>
-            <p>
-                EVE Online and the EVE logo are registered trademarks of Fenris Creations. All rights are reserved worldwide.
-                All other trademarks are the property of their respective owners. FC has granted permission to socketkill.com
-                to use EVE Online and all associated logos and designs for promotional and informational purposes on its
-                website but does not endorse, and is not in any way affiliated with, socketkill.com. FC is in no way
-                responsible for the content on or functioning of this website, nor can it be liable for any damage arising
-                from the use of this website.
-            </p>
-            <p>&copy; {new Date().getFullYear()} Socketkill.com</p>
-        </div>
     </div>
 </footer>
 
 <style>
     .site-footer {
-        position: sticky;      
-        top: 100vh;
-        z-index: 10;
+        position: relative;
+        z-index: 20;
         margin-top: 3rem;
         background: var(--color-glass-bg);
         border-top: 1px solid var(--color-border-dim);
@@ -105,60 +83,49 @@ const linkAttrs = (l, sponsored = false) =>
     }
 
     .sf-inner {
-        max-width: 84rem;
+        max-width: 1700px;
         margin: 0 auto;
-        padding: 2.5rem 1rem 1.5rem;
+        padding: 1rem;
     }
 
     .sf-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 2rem;
     }
 
-    .sf-col h2 { margin-bottom: 0.5rem; }
-
-    .sf-friends {
-        display: flex;
-        flex-wrap: wrap;
-        column-gap: 2rem;
-        margin-top: 2rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid var(--color-eve-border);
-    }
+    .sf-col h2 { margin-bottom: 0.25rem; }
 
     .sf-link {
         display: flex;
         align-items: center;
-        min-height: 32px;
+        min-height: 26px;
         color: var(--color-text-body);
         transition: color 0.15s;
     }
 
-    .sf-link:hover,
-    .sf-legal a:hover {
+    .sf-link:hover {
         color: var(--color-neon-green);
         text-decoration: underline;
         text-underline-offset: 3px;
     }
 
-    .site-footer a:focus-visible {
+    .sf-link:focus-visible {
         outline: 1px solid var(--color-neon-green);
         outline-offset: 2px;
     }
 
-    .sf-legal {
-        display: grid;
-        gap: 0.5rem;
-        margin-top: 0.75rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--color-eve-border);
-        font-size: var(--fs-meta);
-        line-height: 1.6;
-    }
+    /* Tall desktop screens: pin the footer so the page scrolls behind it. */
+    @media (min-width: 1024px) and (min-height: 1000px) {
+        .site-footer {
+            position: fixed;
+            inset: auto 0 0;
+            margin-top: 0;
+        }
 
-    .sf-legal p { max-width: 100ch; }
-    .sf-legal a { text-decoration: underline; text-underline-offset: 3px; }
+        /* Leaves room so the last kill can scroll clear of the footer. */
+        :global(body) { padding-bottom: 11rem; }
+    }
 
     @media (max-width: 1023px) {
         .sf-grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; }
