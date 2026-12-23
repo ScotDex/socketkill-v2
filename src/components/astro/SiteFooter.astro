@@ -10,20 +10,16 @@ const columns = [
         ],
     },
     {
-        title: 'Tools',
+        title: 'Tools & project',
+        wide: true,
         links: [
             { label: 'Kill overlay for OBS', href: '/obs' },
             { label: 'Local chat overlay', href: '/local/', reload: true },
             { label: 'Radio EVE', href: '/radio-eve' },
-        ],
-    },
-    {
-        title: 'Project',
-        links: [
+            { label: 'Support on Ko-fi', href: 'https://ko-fi.com/socketkill' },
             { label: 'GitHub', href: 'https://github.com/ScotDex/socketkill-v2' },
             { label: 'Wiki', href: 'https://github.com/ScotDex/socketkill-v2/wiki' },
             { label: 'Rent the partner slot', href: '/about#advertise' },
-            { label: 'Support on Ko-fi', href: 'https://ko-fi.com/socketkill' },
         ],
     },
     {
@@ -54,10 +50,11 @@ const linkAttrs = (l, sponsored = false) =>
 ---
 
 <footer class="site-footer">
-    <div class="sf-inner">
+    <button type="button" class="sf-toggle" aria-expanded="true" aria-controls="sf-links">Hide links</button>
+    <div class="sf-inner" id="sf-links">
         <div class="sf-grid">
             {columns.map((col) => (
-                <nav aria-label={col.title} class="sf-col">
+                <nav aria-label={col.title} class:list={['sf-col', { 'sf-wide': col.wide }]}>
                     <h2 class="lbl">{col.title}</h2>
                     <ul>
                         {col.links.map((l) => (
@@ -69,6 +66,30 @@ const linkAttrs = (l, sponsored = false) =>
         </div>
     </div>
 </footer>
+
+<script is:inline data-astro-rerun>
+    (() => {
+        const footer = document.querySelector('.site-footer')
+        const toggle = footer.querySelector('.sf-toggle')
+        const KEY = 'sk-footer-hidden'
+
+        const setHidden = (hidden) => {
+            footer.toggleAttribute('data-hidden', hidden)
+            toggle.setAttribute('aria-expanded', String(!hidden))
+            toggle.textContent = hidden ? 'Show links' : 'Hide links'
+        }
+
+        let saved = false
+        try { saved = localStorage.getItem(KEY) === '1' } catch {}
+        setHidden(saved)
+
+        toggle.addEventListener('click', () => {
+            const hidden = !footer.hasAttribute('data-hidden')
+            setHidden(hidden)
+            try { localStorage.setItem(KEY, hidden ? '1' : '0') } catch {}
+        })
+    })()
+</script>
 
 <style>
     .site-footer {
@@ -90,11 +111,20 @@ const linkAttrs = (l, sponsored = false) =>
 
     .sf-grid {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: 1fr 1.6fr 1fr 1fr;
         gap: 2rem;
     }
 
     .sf-col h2 { margin-bottom: 0.25rem; }
+
+    /* One heading, two short lists, so the footer stays four rows tall. */
+    .sf-wide ul {
+        display: grid;
+        grid-template-rows: repeat(4, auto);
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        column-gap: 1rem;
+    }
 
     .sf-link {
         display: flex;
@@ -115,6 +145,8 @@ const linkAttrs = (l, sponsored = false) =>
         outline-offset: 2px;
     }
 
+    .sf-toggle { display: none; }
+
     /* Tall desktop screens: pin the footer so the page scrolls behind it. */
     @media (min-width: 1024px) and (min-height: 1000px) {
         .site-footer {
@@ -125,10 +157,33 @@ const linkAttrs = (l, sponsored = false) =>
 
         /* Leaves room so the last kill can scroll clear of the footer. */
         :global(body) { padding-bottom: 11rem; }
+        :global(body:has(.site-footer[data-hidden])) { padding-bottom: 3rem; }
+
+        .site-footer[data-hidden] .sf-inner { display: none; }
+
+        .sf-toggle {
+            display: block;
+            position: absolute;
+            bottom: 100%;
+            right: max(1rem, calc((100vw - 1700px) / 2 + 1rem));
+            padding: 0.4rem 0.9rem;
+            font-size: var(--fs-meta);
+            letter-spacing: var(--track-label);
+            text-transform: uppercase;
+            color: var(--color-text-body);
+            background: var(--color-glass-bg);
+            border: 1px solid var(--color-border-dim);
+            border-bottom: 0;
+            cursor: pointer;
+        }
+
+        .sf-toggle:hover { color: var(--color-neon-green); }
+        .sf-toggle:focus-visible { outline: 1px solid var(--color-neon-green); outline-offset: 2px; }
     }
 
     @media (max-width: 1023px) {
         .sf-grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; }
+        .sf-wide { grid-column: 1 / -1; order: 1; }
         .sf-link { min-height: 44px; }
     }
 </style>
