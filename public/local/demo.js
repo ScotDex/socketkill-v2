@@ -1,7 +1,7 @@
 const USERS = [
   { name: 'schadsquatch',      color: '#e8c165', badges: 'broadcaster/1' },
   { name: 'lynnerankin', color: '#6fd7ff', badges: 'moderator/1' },
-  { name: 'vinnegar_dooshay',       color: '#59c97a', badges: 'vip/1' },
+  { name: 'RushLock',       color: '#59c97a', badges: 'vip/1' },
   { name: 'Erst',    color: '#ff7f50', badges: 'subscriber/12' },
   { name: 'BombeldoTheWizard',     color: '#a970ff', badges: 'subscriber/3' },
   { name: 'MagicalGeek',    color: '#9ad0ec', badges: '' },
@@ -14,7 +14,7 @@ const LINES = [
   'o7', 'gf', 'uWu Daddy', 'I can double your ISK?', 'trash fit',
   'is that a Lancer?', 'IM PRACTICING SAYING THINGS IN A COMMANDING TONE', 'die quietly', 'check your overview',
   'Use code wizard', 'Dont talk in local', 'tama is camped AGAIN',
-  'Would you like to hold my moustache?', 'Check zkill', 'welcome to New Eden'
+  'Would you like to hold my moustache?', 'Check socketkill', 'welcome to New Eden'
 ];
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
