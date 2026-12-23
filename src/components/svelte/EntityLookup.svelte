@@ -7,7 +7,6 @@
     const MIN_TERM_LENGTH = 3
     const TYPING_PAUSE_MS = 250
 
-    // `suggestKey` is the group name in our API, `esiKey` the group name in ESI's.
     const GROUPS = [
         { kind: 'character', label: 'Pilots',       suggestKey: 'pilots',    esiKey: 'characters' },
         { kind: 'corp',      label: 'Corporations', suggestKey: 'corps',     esiKey: 'corporations' },
@@ -25,7 +24,6 @@
     let typingTimer
     let pendingRequest
 
-    // Each option carries its position in the whole list, so the arrow keys can cross groups.
     const groups = $derived.by(() => {
         let index = 0
         return GROUPS
@@ -137,9 +135,9 @@
     $effect(() => cancelSuggestions)
 </script>
 
-<div class="relative w-[260px]" onfocusout={handleFocusOut}>
+<div class="relative w-[280px]" onfocusout={handleFocusOut}>
     <div class="lookup">
-        <input type="text" class="lookup-input" placeholder="SEARCH NAMES OR SYSTEMS"
+        <input type="text" class="lookup-input" placeholder="PILOT, CORP OR SYSTEM"
             role="combobox" autocomplete="off" spellcheck="false"
             aria-label="Search pilots, corporations, alliances and systems"
             aria-autocomplete="list"
@@ -190,7 +188,7 @@
         top: 100%;
         right: 0;
         z-index: 50;
-        width: 320px;
+        width: 100%;
         max-width: calc(100vw - 32px);
         max-height: 70vh;
         margin-top: 4px;

@@ -1,5 +1,6 @@
 <script>
     import TitleBoot from './TitleBoot.svelte'
+    import EntityLookup from './EntityLookup.svelte'
     import PhosphorCounter from './PhosphorCounter.svelte'
     import { onMount } from 'svelte'
     import { killCount, serverStatus, iskDestroyed, npcKills } from '../../lib/stats-store.js'
@@ -34,12 +35,12 @@
     })
 </script>
 
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-white/10 pb-3 mb-4">
+<header class="grid grid-cols-[1fr_auto] min-[1400px]:grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-white/10 pb-3 mb-4">
     <div class="min-w-0">
         <TitleBoot />
     </div>
 
-    <div class="flex items-center gap-2 text-xs uppercase tracking-widest text-[var(--color-text-faint)] whitespace-nowrap">
+    <div class="order-last col-span-2 min-[1400px]:order-none min-[1400px]:col-span-1 flex items-center gap-2 text-xs uppercase tracking-widest text-[var(--color-text-faint)] whitespace-nowrap">
         <span>Killmails processed</span>
         <span class="text-white font-bold text-sm">
             <PhosphorCounter value={$killCount} formatter={numberFormatter} />
@@ -62,5 +63,5 @@
         </span>
     </div>
 
-    <div></div>
+    <div class="justify-self-end"><EntityLookup /></div>
 </header>
