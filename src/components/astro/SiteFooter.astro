@@ -11,7 +11,6 @@ const columns = [
     },
     {
         title: 'Tools',
-        wide: true,
         links: [
             { label: 'Kill overlay for OBS', href: '/obs' },
             { label: 'Local chat overlay', href: '/local/', reload: true },
@@ -108,7 +107,7 @@ const linkAttrs = (l, sponsored = false) =>
 
     .sf-grid {
         display: grid;
-        grid-template-columns: 1fr 1.6fr 1fr 1fr;
+        grid-template-columns: repeat(4, 1fr);
         gap: 2rem;
     }
 
