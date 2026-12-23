@@ -146,11 +146,4 @@
     </div>
   {/if}
 
-  <footer class="border-t border-[var(--color-eve-border)] pt-4 text-center">
-  <div class="ui text-xs tracking-[var(--track-label)] text-[var(--color-text-faint)] space-x-4">
-    <a href="/" class="hover:text-[var(--color-neon-green)] transition-colors">← Back to SocketKill</a>
-    <a href="https://github.com/ScotDex/socketkill-v2/wiki" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-neon-green)] transition-colors">WIKI</a>
-  </div>
-</footer>
-
 </div>
