@@ -5,6 +5,7 @@ import AttackerRow from '../../components/astro/AttackerRow.astro'
 import { parseIsk, classifySecurity, formatIsk } from '../../lib/helpers.js'
 import ShipViewer from '../../components/svelte/ShipViewer.svelte'
 import LootManifest from '../../components/svelte/LootManifest.svelte'
+import KillReadout from '../../components/svelte/KillReadout.svelte'
 import './style.css'
 import FitCard from '../../components/astro/FitCard.astro'
 const { killID } = Astro.params
@@ -129,7 +130,7 @@ const totalIsk = parseIsk(kill.totalValue)
 const valueTier = totalIsk >= 1_000_000_000
     ? 'var(--color-whale-accent)'
     : 'var(--color-neon-green)'
-
+const totalColor = totalIsk >= 1_000_000_000 ? valueTier : '#fff'
 const droppedIsk = parseIsk(kill.droppedValue)
 const destroyedIsk = parseIsk(kill.destroyedValue)
 const splitTotal = droppedIsk + destroyedIsk
@@ -250,6 +251,14 @@ const singleGroup = grouped.length === 1
                     {shipTypeID && (
                         <div class="cover">
                             <ShipViewer client:visible shipTypeID={shipTypeID} posterUrl={shipRenderUrl} />
+                                                        <div class="cover-cap">
+                                <div class="ship">{kill.victim.ship}</div>
+                                <div class="where">
+                                    <a href={externalLink('system', kill.system.name)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.name}</a>
+                                    <span class="chip" style={`--c:${sec.color}`} title={sec.label}>{secShort}</span>
+                                    <a href={externalLink('region', kill.system.region)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.region}</a>
+                                </div>
+                            </div>
                         </div>
                     )}
                     <div class="ident">
@@ -283,32 +292,17 @@ const singleGroup = grouped.length === 1
                             )}
                         </div>
                     </div>
-                    <div class="dossier-rows">
-                        <div class="row"><span class="k">SHIP</span><span class="v">{kill.victim.ship}</span></div>
-                                                <div class="row"><span class="k">LOCATION</span>
-    <span class="v truncate">
-        <a href={externalLink('system', kill.system.name)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.name}</a>
-        <span class="chip ml-1" style={`--c:${sec.color}`} title={sec.label}>{secShort}</span>
-        <a href={externalLink('region', kill.system.region)} target="_blank" rel="noopener noreferrer" class="link">{kill.system.region}</a>
-    </span></div>
-                        <div class="row" id="sys-activity" data-id={kill.system?.id ?? ''} hidden>
-                            <span class="k">SYSTEM ACTIVITY</span>
-                            <span class="v" data-count></span></div>
-                        <div class="row" id="reg-activity" data-id={kill.system?.regionID ?? ''} hidden>
-                            <span class="k">REGION ACTIVITY</span>
-                            <span class="v" data-count></span></div>
-                            {kill.victim.damageTaken != null && (
-                            <div class="row"><span class="k">DAMAGE TAKEN</span>
-                                <span class="v" style="color: var(--color-isk-billion)">{kill.victim.damageTaken.toLocaleString()}</span></div>
-                        )}
-                        <div class="row"><span class="k">DROPPED</span>
-    <span class="v" style="color: var(--color-neon-green)">{kill.droppedValue ?? '—'}</span></div>
-                        <div class="row"><span class="k">DESTROYED</span>
-                            <span class="v" style="color: var(--color-isk-billion)">{kill.destroyedValue ?? '—'}</span></div>
-                        <div class="row"><span class="k">FITTING</span><span class="v">{kill.fittedValue ?? '—'}</span></div>
-                        <div class="row"><span class="k">TOTAL VALUE</span>
-                            <span class="v" style={`color:${valueTier}`}>{kill.totalValue ?? '—'}</span></div>
-                        </div>
+                    <KillReadout
+                        client:load
+                        total={kill.totalValue}
+                        dropped={kill.droppedValue}
+                        destroyed={kill.destroyedValue}
+                        fitted={kill.fittedValue}
+                        damageTaken={kill.victim.damageTaken}
+                        totalColor={totalColor}
+                        systemID={kill.system?.id}
+                        regionID={kill.system?.regionID}
+                    />
                         <div class="dossier-actions">
                         <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener noreferrer" class="act" aria-label="Share on X"> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
                         </a>

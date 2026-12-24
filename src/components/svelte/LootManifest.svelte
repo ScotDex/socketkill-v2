@@ -1,11 +1,12 @@
 <script>
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import { flip } from 'svelte/animate'
   import { fade } from 'svelte/transition'
   import { cubicOut } from 'svelte/easing'
   import { Tween, prefersReducedMotion } from 'svelte/motion'
   import { formatIsk } from '../../lib/helpers.js'
   import { externalLink } from '../../lib/entity-links.js'
+  import { lootFilter, FITTED_GROUPS } from '../../lib/loot-filter.svelte.js'
 
   let { groups = [], droppedPct = 0, showSplit = false } = $props()
 
@@ -15,11 +16,15 @@
   const GOLD = 'var(--color-whale-accent)'
   const MAX_ANIMATED_ROWS = 200
 
-  let mode = $state('all')
+  // Match the server's unfiltered HTML first, then follow the shared filter.
+  let mounted = $state(false)
+  onMount(() => { mounted = true })
+  const mode = $derived(mounted ? lootFilter.mode : 'all')
+
   let listHeight = $state(0)
 
   const count = (item, m) =>
-    m === 'all' ? (item.dropped || 0) + (item.destroyed || 0) : item[m] || 0
+    m === 'all' || m === 'fitted' ? (item.dropped || 0) + (item.destroyed || 0) : item[m] || 0
 
   const accent = (item) =>
     mode === 'dropped' ? GREEN
@@ -32,9 +37,10 @@
   // The row id uses its position because one item type can appear twice in a group.
   const view = $derived(
     groups.map((g) => {
-      const rows = g.items
+      const items = mode === 'fitted' && !FITTED_GROUPS.includes(g.key) ? [] : g.items
+      const rows = items
         .map((item, i) => ({ id: `${g.key}-${i}`, item, isk: (item.value || 0) * count(item, mode) }))
-        .filter((r) => mode === 'all' || count(r.item, mode) > 0)
+        .filter((r) => mode === 'all' || mode === 'fitted' || count(r.item, mode) > 0)
       return { key: g.key, label: g.label, rows, total: rows.reduce((s, r) => s + r.isk, 0) }
     })
   )
@@ -59,12 +65,12 @@
   }
 </script>
 
-<div class="card" style="--card-c: var(--color-neon-green); --d: 45ms">
+<div class="card loot-card" id="loot-card" style="--card-c: var(--color-neon-green); --d: 45ms">
   <header class="card-h flex justify-between items-center">
     <span>details</span>
     <div class="tabs" role="group" aria-label="Filter items">
       {#each MODES as m (m)}
-        <button type="button" class={['tab', mode === m && 'is-active']} aria-pressed={mode === m} onclick={() => (mode = m)}>
+        <button type="button" class={['tab', mode === m && 'is-active']} aria-pressed={mode === m} onclick={() => (lootFilter.mode = m)}>
           {m.toUpperCase()}
         </button>
       {/each}
@@ -100,6 +106,8 @@
                 class="flex items-center gap-2 text-sm hover:bg-white/[0.03] transition-colors pl-2 pr-1 -mx-1 border-l-2"
                 style:--accent={accent(item)}
                 data-row
+                onpointerenter={(e) => e.pointerType === 'mouse' && (lootFilter.hover = { isk, side: item.dropped > 0 && mode !== 'destroyed' ? 'dropped' : 'destroyed' })}
+                onpointerleave={() => (lootFilter.hover = null)}
                 data-dropped={item.dropped > 0 ? '1' : undefined}
                 data-destroyed={item.destroyed > 0 ? '1' : undefined}
                 animate:flip={{ duration: ms, easing: cubicOut }}
@@ -117,11 +125,11 @@
                 </div>
                 <div class="font-mono text-xs tabular-nums flex-shrink-0 w-24 text-right qty">
                   {#if item.dropped > 0 && mode !== 'destroyed'}<span style:color={GREEN}>+{item.dropped}</span>{/if}
-                  {#if mode === 'all' && item.dropped > 0 && item.destroyed > 0}<span class="mx-1 text-white/20">/</span>{/if}
+                  {#if mode !== 'dropped' && mode !== 'destroyed' && item.dropped > 0 && item.destroyed > 0}<span class="mx-1 text-white/20">/</span>{/if}
                   {#if item.destroyed > 0 && mode !== 'dropped'}<span style:color={RED}>−{item.destroyed}</span>{/if}
                 </div>
                 <div class="font-mono text-xs tabular-nums text-[var(--color-text-faint)] w-20 text-right flex-shrink-0">
-                  {mode === 'all' ? item.formattedValue : formatIsk(isk)}
+                  {mode === 'all' || mode === 'fitted' ? item.formattedValue : formatIsk(isk)}
                 </div>
               </li>
             {/each}
@@ -137,6 +145,7 @@
 </div>
 
 <style>
+  .loot-card { scroll-margin-top: 1rem; }
   /* The card closes at the same pace as the rows, so none slide outside it */
   .frame { overflow: clip; transition: height cubic-bezier(0.215, 0.61, 0.355, 1); }
   .side { transition: opacity 0.25s; }
