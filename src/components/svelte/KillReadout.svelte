@@ -98,9 +98,9 @@
   <div class="k">{view.label}</div>
   <div class="total" style:color={view.color}>{rolling ? formatIsk(headline.current) : (view.text ?? '—')}</div>
   {#if droppedPct > 0 || pct(parseIsk(destroyed)) > 0}
-    <div class="bar" aria-hidden="true">
-      <span class="seg" style:width={`${edge}%`} style:background={mode === 'fitted' ? '#fff' : GREEN} style:opacity={mode === 'destroyed' ? 0.2 : 1}></span>
-      <span class="seg" style:width={`${100 - edge}%`} style:background={RED} style:opacity={mode === 'destroyed' ? 1 : mode === 'all' ? 0.35 : 0.15}></span>
+    <div class="value-bar" aria-hidden="true">
+      <span class="value-part" style:width={`${edge}%`} style:background={mode === 'fitted' ? '#fff' : GREEN} style:opacity={mode === 'destroyed' ? 0.2 : 1}></span>
+      <span class="value-part" style:width={`${100 - edge}%`} style:background={RED} style:opacity={mode === 'destroyed' ? 1 : mode === 'all' ? 0.35 : 0.15}></span>
       {#if mark}<span class="mark" style:left={`${mark.left}%`} style:width={`${mark.width}%`}></span>{/if}
     </div>
   {/if}
@@ -118,8 +118,8 @@
 
 <style>
   .total { transition: color 0.26s; }
-  .bar { position: relative; display: flex; height: 6px; margin-top: 0.6rem; overflow: hidden; background: var(--color-feed-bg); }
-  .seg { transition: width 0.4s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.26s, background-color 0.26s; }
+  .value-bar { position: relative; display: flex; height: 6px; margin-top: 0.6rem; overflow: hidden; background: var(--color-feed-bg); }
+  .value-part { transition: width 0.4s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.26s, background-color 0.26s; }
   .mark { position: absolute; top: 0; bottom: 0; background: #fff; transition: left 0.15s, width 0.15s; }
 
   .pick {
@@ -134,5 +134,5 @@
   .pick.quiet .v { opacity: 0.6; }
   .pick:focus-visible { outline: 2px solid var(--pick); outline-offset: -1px; }
 
-  @media (prefers-reduced-motion: reduce) { .total, .seg, .mark, .pick { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .total, .value-part, .mark, .pick { transition: none; } }
 </style>
