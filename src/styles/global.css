@@ -109,6 +109,10 @@
     align-items: flex-start;
 }
 
+.fit-layout > section > :not(:first-child) {
+    display: none;
+}
+
 .fit-col {
     flex: 1 1 320px;
     min-width: 0;
