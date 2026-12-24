@@ -460,3 +460,91 @@ details[open] > .grp-atk .grp-caret {
 #manifest [data-row]:hover {
     background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
+
+/* ── Recorded card ─────────────────────────────── */
+
+.cover-cap {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    padding: 0.6rem 0.75rem 1.75rem;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.68) 60%, transparent);
+    pointer-events: none;
+}
+
+.cover-cap .ship {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.cover-cap .ship,
+.cover-cap .where {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cover-cap .where {
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-secondary);
+    color: #fff;
+}
+
+.cover-cap .link {
+    pointer-events: auto;
+}
+
+.value-head {
+    padding: 1rem 0.75rem 0.75rem;
+}
+
+.value-head .total {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    line-height: 1.1;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.stat-grid > :nth-child(even) {
+    text-align: right;
+}
+
+.stat-grid .v {
+    font-family: var(--font-mono);
+    font-size: var(--fs-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.value-head .stat-grid {
+    margin-top: 0.5rem;
+}
+
+.value-head .stat-grid .v {
+    font-size: var(--fs-body);
+}
+
+.stat-rest {
+    margin: 0 0.75rem;
+    padding: 0.75rem 0 0.5rem;
+    border-top: 1px solid var(--color-eve-border);
+}
+
+.ready [data-count] {
+    animation: count-in 0.3s ease-out;
+}
+
+@keyframes count-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ready [data-count] { animation: none; }
+}
