@@ -4,6 +4,7 @@ import { externalLink, internalLink } from '../../lib/entity-links.js'
 import AttackerRow from '../../components/astro/AttackerRow.astro'
 import { parseIsk, classifySecurity, formatIsk } from '../../lib/helpers.js'
 import ShipViewer from '../../components/svelte/ShipViewer.svelte'
+import LootManifest from '../../components/svelte/LootManifest.svelte'
 import './style.css'
 import FitCard from '../../components/astro/FitCard.astro'
 const { killID } = Astro.params
@@ -348,71 +349,6 @@ const singleGroup = grouped.length === 1
                 {shipTypeID && kill.killmailHash && (
                     <FitCard killID={id} killmailHash={kill.killmailHash} shipName={kill.victim.ship} />
                 )}
-
-            <div class="card" transition:animate="slide" style="--card-c: var(--color-neon-green); --d: 45ms">
-                <header class="card-h flex justify-between items-center">
-                    <span>details</span>
-                    <div class="tabs" id="loot-tabs" role="tablist">
-                        <button type="button" class="tab is-active" data-mode="all" role="tab" aria-selected="true">ALL</button>
-                        <button type="button" class="tab" data-mode="dropped" role="tab" aria-selected="false">DROPPED</button>
-                        <button type="button" class="tab" data-mode="destroyed" role="tab" aria-selected="false">DESTROYED</button>
-                    </div>
-                </header>
-                    {splitTotal > 0 && (
-                    <div class="mx-4 mt-3">
-                        <div class="split-legend">
-                            <span style="color: var(--color-neon-green)">DROPPED {droppedPct}%</span>
-                            <span style="color: var(--color-isk-billion)">{(100 - droppedPct).toFixed(1)}% DESTROYED</span>
-                        </div>
-                        <div class="split-bar" title={`${droppedPct}% dropped`}>
-                            <span style={`width:${droppedPct}%`}></span>
-                        </div>
-                    </div>
-                )}
-
-                {orderedGroups.length === 0 ? (
-                    <div class="ui p-4 text-sm text-[var(--color-text-faint)] italic">NO ITEMS</div>
-                ) : (
-                    <div id="manifest" class="p-4 space-y-5">
-                        {orderedGroups.map(group => {
-                            return (
-                                <div class="item-group" data-group>
-                                    <div class="flex justify-between items-baseline border-b border-[color-mix(in_srgb,var(--color-neon-green)_18%,transparent)] pb-1 mb-2">
-                                        <span class="grp">{group.label}</span>
-                                        <span class="font-mono text-xs tabular-nums text-[var(--color-text-body)]">{formatIsk(group.total)}</span>
-                                    </div>
-                                    <ul class="space-y-1">
-                                        {group.items.map(item => {
-    const accent = item.dropped > 0 && item.destroyed > 0 ? 'var(--color-whale-accent)'
-        : item.dropped > 0 ? 'var(--color-neon-green)'
-        : 'var(--color-isk-billion)'
-    return (
-    <li class="flex items-center gap-2 text-sm hover:bg-white/[0.03] transition-colors pl-2 pr-1 -mx-1 border-l-2" style={`--accent: ${accent}`} data-row data-dropped={item.dropped > 0 ? '1' : undefined} data-destroyed={item.destroyed > 0 ? '1' : undefined}>
-                                                <img
-    src={`https://images.evetech.net/types/${item.typeID}/${item.iconVariation ?? 'icon'}?size=32`}
-    data-bp={`https://images.evetech.net/types/${item.typeID}/bp?size=32`}
-    onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.bp}"
-    class="w-6 h-6 flex-shrink-0" alt="" loading="lazy" />
-                                                                                                <div class="ui flex-1 min-w-0 truncate">
-                                                    {item._nested && <span class="text-[var(--color-text-faint)] mr-1">—</span>}
-                                                    <a href={externalLink('type', item.typeID)} target="_blank" rel="noopener noreferrer" class="text-[var(--color-text-body)] link">{item.name}</a>
-                                                </div>
-                                                <div class="font-mono text-xs tabular-nums flex-shrink-0 w-24 text-right qty">
-                                                    {item.dropped > 0 && <span style="color: var(--color-neon-green)">+{item.dropped}</span>}
-                                                    {item.dropped > 0 && item.destroyed > 0 && <span class="mx-1 text-white/20">/</span>}
-                                                    {item.destroyed > 0 && <span style="color: var(--color-isk-billion)">−{item.destroyed}</span>}
-                                                </div>
-                                                <div class="font-mono text-xs tabular-nums text-[var(--color-text-faint)] w-20 text-right flex-shrink-0">{item.formattedValue}</div>
-                                            </li>
-                                        )})}
-                                    </ul>
-                                </div>
-                            )
-                        })}
-                        <div id="manifest-empty" class="ui text-sm text-[var(--color-text-faint)] italic" hidden>NO MATCHING ITEMS</div>
-                    </div>
-                )}
-            </div>
             </section>
         </main>
     </div>

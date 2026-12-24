@@ -13,42 +13,6 @@ function initKillPage() {
     eftTimer = setTimeout(() => { btn.textContent = 'EFT EXPORT' }, 1500)
   })
 
-  const tabs = document.getElementById('loot-tabs')
-  const manifest = document.getElementById('manifest')
-  if (tabs && manifest) {
-    const groups = [...manifest.querySelectorAll('[data-group]')]
-    const empty = document.getElementById('manifest-empty')
-
-    const apply = (mode) => {
-      let anyVisible = false
-      for (const g of groups) {
-        let groupHas = false
-        for (const li of g.querySelectorAll('[data-row]')) {
-          const isDropped = li.dataset.dropped === '1'
-          const isDestroyed = li.dataset.destroyed === '1'
-          const show = mode === 'all'
-            || (mode === 'dropped' && isDropped)
-            || (mode === 'destroyed' && isDestroyed)
-          li.hidden = !show
-          if (show) groupHas = true
-        }
-        g.hidden = !groupHas
-        if (groupHas) anyVisible = true
-      }
-      if (empty) empty.hidden = anyVisible
-    }
-
-    tabs.addEventListener('click', (e) => {
-      const active = e.target.closest('.tab')
-      if (!active) return
-      for (const t of tabs.querySelectorAll('.tab')) {
-        t.classList.toggle('is-active', t === active)
-        t.setAttribute('aria-selected', t === active ? 'true' : 'false')
-      }
-      apply(active.dataset.mode)
-    })
-  }
-
   const fitBtn = document.getElementById('fit-btn')
   const fitModal = document.getElementById('fit-modal')
   const fitFrame = document.getElementById('fit-frame')
