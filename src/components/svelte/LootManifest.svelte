@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte'
   import { flip } from 'svelte/animate'
   import { fade } from 'svelte/transition'
   import { cubicOut } from 'svelte/easing'
@@ -42,10 +43,13 @@
   const rowCount = $derived(groups.reduce((s, g) => s + g.items.length, 0))
   const ms = $derived(prefersReducedMotion.current || rowCount > MAX_ANIMATED_ROWS ? 0 : 260)
 
-  const totals = Tween.of(
-    () => Object.fromEntries(view.map((g) => [g.key, g.total])),
-    { duration: () => (prefersReducedMotion.current ? 0 : 400), easing: cubicOut }
-  )
+  // The server renders the real totals. $effect only runs in the browser,
+  // so no animation is ever started on the server.
+  const totalsByGroup = () => Object.fromEntries(view.map((g) => [g.key, g.total]))
+  const totals = new Tween(untrack(totalsByGroup), { easing: cubicOut })
+  $effect(() => {
+    totals.set(totalsByGroup(), { duration: prefersReducedMotion.current ? 0 : 400 })
+  })
 
   function iconFallback(e) {
     const img = e.currentTarget
