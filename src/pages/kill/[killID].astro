@@ -349,6 +349,13 @@ const singleGroup = grouped.length === 1
                 {shipTypeID && kill.killmailHash && (
                     <FitCard killID={id} killmailHash={kill.killmailHash} shipName={kill.victim.ship} />
                 )}
+
+                <LootManifest
+    client:visible
+    groups={orderedGroups}
+    droppedPct={Number(droppedPct)}
+    showSplit={splitTotal > 0}
+/>
             </section>
         </main>
     </div>
