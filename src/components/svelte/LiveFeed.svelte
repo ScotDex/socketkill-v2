@@ -2,7 +2,7 @@
     import { onMount } from 'svelte'
     import { fly, fade } from 'svelte/transition'
     import { flip } from 'svelte/animate'
-    import { io } from 'socket.io-client'
+    import { openKillStream } from '../../lib/kill-stream.js'
     import KillRow from './KillRow.svelte'
     import ChipFacet from './ChipFacet.svelte'
     import QueryBuilder from './QueryBuilder.svelte'
@@ -153,37 +153,40 @@ $effect(() => {
             : [...filters.bands, value]
     }
 
+const BACKGROUND_COUNT = 238
+const BACKGROUND_ROTATION_MS = 10 * 60 * 1000
+
+function showBackground() {
+    const number = String(Math.floor(Math.random() * BACKGROUND_COUNT) + 1).padStart(3, '0')
+    const url = `https://edge.socketkill.com/backgrounds/bg-${number}.webp`
+    const image = new Image()
+    image.onload = () => {
+        document.body.style.backgroundImage = `linear-gradient(rgba(13,17,23,0.8), rgba(13,17,23,0.8)), url('${url}')`
+        document.body.style.backgroundSize = 'cover'
+        document.body.style.backgroundAttachment = 'fixed'
+        document.body.style.backgroundPosition = 'center'
+    }
+    image.src = url
+}
+
     onMount(() => {
         loadFilterSource()
         if (window.location.search) {
-        filters = paramsToFilters(window.location.search)
+            filters = paramsToFilters(window.location.search)
         }
         urlSyncReady = true
-        const socket = io('https://ws.socketkill.com')
-
-        socket.on('connect', () => {
-            connectionStatus.set('online')
-        })
-
-        socket.on('disconnect', () => {
-            connectionStatus.set('offline')
-        })
 
         let pendingKills = []
-
-        socket.on('raw-kill', (kill) => {
-            kill.timestamp = formatKillTime(kill.time)
-            pendingKills.push(kill)
-        })
 
         const flushInterval = setInterval(() => {
             if (pendingKills.length === 0) return
             const batch = pendingKills
             pendingKills = []
+
             if (!glitching && batch.some(k => k.val >= WHALE_THRESHOLD)) {
-    glitching = true
-    glitchTimer = setTimeout(() => { glitching = false }, 400)
-}
+                glitching = true
+                glitchTimer = setTimeout(() => { glitching = false }, 400)
+            }
 
             for (const kill of batch) {
                 if (kill.corpName) corpCache.add(kill.corpName)
@@ -197,37 +200,35 @@ $effect(() => {
             killBuffer = [...batch.reverse(), ...killBuffer].slice(0, KILL_BUFFER_SIZE)
         }, 300)
 
-        socket.on('player-count', (payload) => {
-            serverStatus.set({
-                count: payload.count || 0,
-                version: payload.version || 'UNKNOWN',
-                vip: payload.vip === true,
-                active: payload.active === true,
-            })
+        const closeStream = openKillStream({
+            onKill: (kill) => {
+                kill.timestamp = formatKillTime(kill.time)
+                pendingKills.push(kill)
+            },
+            onTotals: (totals) => {
+                if (totals.totalScanned != null) killCount.set(totals.totalScanned)
+                if (totals.totalIsk != null) iskDestroyed.set(totals.totalIsk)
+            },
+            onPlayers: ({ online, count, vip }) => {
+                serverStatus.set({
+                    count: count ?? 0,
+                    version: online ? 'UNKNOWN' : 'OFFLINE',
+                    vip,
+                    active: online
+                })
+            },
+            onStatus: (status) => connectionStatus.set(status)
         })
 
-        socket.on('nebula-update', (data) => {
-            if (!data || !data.url) return
-            const tempImg = new Image()
-            tempImg.src = data.url
-            tempImg.onload = () => {
-                document.body.style.backgroundImage = `linear-gradient(rgba(13,17,23,0.8), rgba(13,17,23,0.8)), url('${data.url}')`
-                document.body.style.backgroundSize = 'cover'
-                document.body.style.backgroundAttachment = 'fixed'
-                document.body.style.backgroundPosition = 'center'
-            }
-        })
-
-        socket.on('gatekeeper-stats', (stats) => {
-            if (stats?.totalScanned != null) killCount.set(stats.totalScanned)
-            if (stats?.totalIsk != null) iskDestroyed.set(stats.totalIsk)
-        })
+        showBackground()
+        const backgroundInterval = setInterval(showBackground, BACKGROUND_ROTATION_MS)
 
         return () => {
-    clearInterval(flushInterval)
-    clearTimeout(glitchTimer)
-    socket.disconnect()
-}
+            clearInterval(flushInterval)
+            clearInterval(backgroundInterval)
+            clearTimeout(glitchTimer)
+            closeStream()
+        }
     })
 </script>
 
