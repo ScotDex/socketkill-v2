@@ -1,8 +1,6 @@
 <script>
     import { formatIsk, WHALE_THRESHOLD, BILLION_THRESHOLD } from '../../lib/filter-logic.js'
-    const LANDING_MS = 1000
     let { kill } = $props()
-    let landing = $state(Date.now() - kill.arrivedAt < LANDING_MS)
     const isWhale = $derived(kill.val >= WHALE_THRESHOLD)
     const isBillion = $derived(kill.val >= BILLION_THRESHOLD)
     function getVictimDisplay(k) {
@@ -16,7 +14,6 @@
     target="_blank"
     rel="noopener noreferrer"
     class="kill-row group relative overflow-hidden flex items-center justify-between border-b border-[var(--color-eve-border)] border-l-2 border-l-transparent py-2 px-4 min-h-[64px] {isWhale ? 'whale-row' : ''}"
-    class:landing
 >
     <div class="flex items-center flex-1">
         <div class="kill-main flex items-center">
@@ -30,6 +27,7 @@
                     lost {kill.article}
                     <strong class="font-semibold inline-block">{kill.ship}</strong>
                 </span>
+                <!-- TEMP: terminal-blue until sec-status colouring lands (needs backend fields) -->
                 <div>
                     <span class="kill-loc text-[var(--color-terminal-blue)] text-sm"
                         class:triglavian={kill.isTriglavian}
@@ -49,8 +47,7 @@
             <img src={kill.allianceImageUrl} alt={kill.allianceName ?? ''} class="w-[44px] h-[44px]" loading="lazy" />
         </div>
         <div class="w-[120px] text-right pr-2">
-            <div class="kill-isk font-bold font-mono {isBillion ? 'text-[var(--color-whale-accent)] text-xl' : 'text-[var(--color-neon-green)] text-lg'}"
-                onanimationend={() => landing = false}>
+            <div class="kill-isk font-bold font-mono {isBillion ? 'text-[var(--color-whale-accent)] text-xl' : 'text-[var(--color-neon-green)] text-lg'}">
                 {formatIsk(kill.val)}
             </div>
             <div class="kill-attackers text-[var(--color-text-faint)] font-mono text-xs mt-0.5">
