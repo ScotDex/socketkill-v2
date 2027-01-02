@@ -3,6 +3,7 @@
     import { fly, fade } from 'svelte/transition'
     import { flip } from 'svelte/animate'
     import { openKillStream } from '../../lib/kill-stream.js'
+    import { loadRecentKills } from '../../lib/recent-kills.js'
     import KillRow from './KillRow.svelte'
     import ChipFacet from './ChipFacet.svelte'
     import QueryBuilder from './QueryBuilder.svelte'
@@ -30,6 +31,8 @@
 
     let killBuffer = $state([])
     let pausedKills = $state.raw(null)
+    let earlierKills = $state.raw([])
+    let liveWhenPaused = $state(0)
     let rewoundBy = $state(0)
     let corpCache = $state(new Set())
     let allianceCache = $state(new Set())
@@ -100,17 +103,24 @@ $effect(() => {
         passesFilter(kill, filters, { weaponTypeIDs: weaponMatchedIDs }) &&
         passesRadius(kill, filters.radius, radiusOrigin)
 
-    const rewindable = $derived(pausedKills ?? killBuffer)
-    const shownKills = $derived(pausedKills ? pausedKills.slice(rewoundBy) : killBuffer)
+    const allKills = $derived.by(() => {
+        const live = new Set(killBuffer.map(k => k.id))
+        return [...killBuffer, ...earlierKills.filter(k => !live.has(k.id))].slice(0, KILL_BUFFER_SIZE)
+    })
+    const rewindable = $derived(pausedKills ?? allKills)
+    const shownKills = $derived.by(() => {
+        if (!pausedKills) return killBuffer
+        return rewoundBy ? pausedKills.slice(rewoundBy - 1) : pausedKills.slice(0, liveWhenPaused)
+    })
     const filteredFeed = $derived(shownKills.filter(matchesFilters).slice(0, MAX_FEED_SIZE))
     const motion = $derived(pausedKills ? 0 : 1)
 
     const newerLabel = $derived.by(() => {
         if (!pausedKills) return ''
-        const shownFrom = killBuffer.findIndex(k => k.id === shownKills[0].id)
-        const newer = shownFrom === -1 ? killBuffer : killBuffer.slice(0, shownFrom)
+        const shownFrom = allKills.findIndex(k => k.id === shownKills[0].id)
+        const newer = shownFrom === -1 ? allKills : allKills.slice(0, shownFrom)
         const count = newer.filter(matchesFilters).length
-        const overflowed = shownFrom === -1 && killBuffer.length === KILL_BUFFER_SIZE
+        const overflowed = shownFrom === -1 && allKills.length === KILL_BUFFER_SIZE
         return `${count}${overflowed ? '+' : ''} newer`
     })
 
@@ -123,8 +133,9 @@ $effect(() => {
     const shownAt = $derived(pausedKills ? formatKillTime(shownKills[0].arrivedAt) : '')
 
     function pause() {
-        pausedKills = killBuffer
+        liveWhenPaused = killBuffer.length
         rewoundBy = 0
+        pausedKills = allKills
     }
 
     function goLive() {
@@ -133,8 +144,10 @@ $effect(() => {
     }
 
     function rewindTo(position) {
+        const steps = rewindable.length - position
+        if (steps <= 0) return goLive()
         if (!pausedKills) pause()
-        rewoundBy = Math.max(0, pausedKills.length - 1 - position)
+        rewoundBy = steps
     }
 
     const hasActiveFilters = $derived(
@@ -205,8 +218,19 @@ function showBackground() {
     image.src = url
 }
 
+    function rememberNames(kills) {
+        for (const kill of kills) {
+            if (kill.corpName) corpCache.add(kill.corpName)
+            if (kill.finalBlowCorp) corpCache.add(kill.finalBlowCorp)
+            if (kill.allianceName) allianceCache.add(kill.allianceName)
+            if (kill.finalBlowAlliance) allianceCache.add(kill.finalBlowAlliance)
+        }
+        corpCache = new Set(corpCache)
+        allianceCache = new Set(allianceCache)
+    }
+
     onMount(() => {
-        loadFilterSource()
+        const sourceLoading = loadFilterSource()
         if (window.location.search) {
             filters = paramsToFilters(window.location.search)
         }
@@ -224,15 +248,7 @@ function showBackground() {
                 glitchTimer = setTimeout(() => { glitching = false }, 400)
             }
 
-            for (const kill of batch) {
-                if (kill.corpName) corpCache.add(kill.corpName)
-                if (kill.finalBlowCorp) corpCache.add(kill.finalBlowCorp)
-                if (kill.allianceName) allianceCache.add(kill.allianceName)
-                if (kill.finalBlowAlliance) allianceCache.add(kill.finalBlowAlliance)
-            }
-            corpCache = new Set(corpCache)
-            allianceCache = new Set(allianceCache)
-
+            rememberNames(batch)
             killBuffer = [...batch.reverse(), ...killBuffer].slice(0, KILL_BUFFER_SIZE)
         }, 300)
 
@@ -255,6 +271,15 @@ function showBackground() {
                 })
             },
             onStatus: (status) => connectionStatus.set(status)
+        })
+
+        loadRecentKills(sourceLoading).then((recent) => {
+            for (const kill of recent) {
+                kill.timestamp = formatKillTime(kill.time)
+                kill.arrivedAt = Date.parse(kill.time)
+            }
+            rememberNames(recent)
+            earlierKills = recent
         })
 
         showBackground()
@@ -390,10 +415,10 @@ function showBackground() {
                     class="flex-1 min-w-0 h-11 cursor-pointer disabled:opacity-40 disabled:cursor-default"
                     style:accent-color={pausedKills ? 'var(--color-whale-accent)' : 'var(--color-neon-green)'}
                     min="0"
-                    max={Math.max(1, rewindable.length - 1)}
-                    value={Math.max(1, rewindable.length - 1) - rewoundBy}
+                    max={Math.max(1, rewindable.length)}
+                    value={Math.max(1, rewindable.length) - rewoundBy}
                     aria-valuetext={pausedKills ? shownAt : 'Live'}
-                    disabled={rewindable.length < 2}
+                    disabled={rewindable.length === 0}
                     oninput={(event) => rewindTo(event.currentTarget.valueAsNumber)}
                 />
             </label>
@@ -402,7 +427,7 @@ function showBackground() {
                 class="ui min-h-11 px-3 text-xs tracking-[var(--track-label)] tabular-nums whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-default"
                 class:text-[var(--color-whale-accent)]={pausedKills}
                 class:text-[var(--color-neon-green)]={!pausedKills}
-                disabled={killBuffer.length === 0}
+                disabled={!pausedKills && killBuffer.length === 0}
                 onclick={pausedKills ? goLive : pause}
             >
                 {pausedKills ? `▶ Go live · ${newerLabel}` : '❚❚ Pause'}

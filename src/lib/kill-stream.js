@@ -17,7 +17,7 @@ function playerWeapons(attackers) {
     )]
 }
 
-function toFeedKill({ killID, killmail, system, value }) {
+export function toFeedKill({ killID, killmail, system, value }) {
     const { victim, attackers } = killmail
     const ship = victim.ship_name ?? UNKNOWN
     const corpName = victim.corporation_name ?? UNKNOWN
