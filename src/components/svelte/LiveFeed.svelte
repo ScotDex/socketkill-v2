@@ -113,6 +113,8 @@ $effect(() => {
         return rewoundBy ? pausedKills.slice(rewoundBy - 1) : pausedKills.slice(0, liveWhenPaused)
     })
     const filteredFeed = $derived(shownKills.filter(matchesFilters).slice(0, MAX_FEED_SIZE))
+    const renderedKills = $derived(pausedKills ?? filteredFeed)
+    const visibleIDs = $derived(new Set(filteredFeed.map(k => k.id)))
     const motion = $derived(pausedKills ? 0 : 1)
 
     const newerLabel = $derived.by(() => {
@@ -439,8 +441,9 @@ function showBackground() {
             </div>
         {:else}
             <div class="kill-feed-panel">
-                {#each filteredFeed as kill (kill.zkillUrl)}
+                {#each renderedKills as kill (kill.zkillUrl)}
                     <div
+                        hidden={!visibleIDs.has(kill.id)}
                         in:fly={{ x: -20, duration: 200 * motion }}
                         out:fade={{ duration: 80 * motion }}
                         animate:flip={{ duration: 150 * motion }}

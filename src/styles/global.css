@@ -216,8 +216,8 @@ body::after {
 .glow { text-shadow: var(--shadow-phosphor); }
 
 
-.kill-row .kill-loc,
-.kill-row .kill-isk {
+.landing .kill-loc,
+.landing .kill-isk {
     animation: phosphor-burn var(--burn-dur) cubic-bezier(0.1, 0.9, 0.2, 1);
     animation-delay: var(--burn-stagger, 0ms);
     animation-fill-mode: backwards;
@@ -269,7 +269,7 @@ body::after {
     transition: background-color 0.14s ease, border-left-color 0.14s ease;
 }
 
-.kill-row .ship-name {
+.landing .ship-name {
     animation: phosphor-burn var(--burn-dur) cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
